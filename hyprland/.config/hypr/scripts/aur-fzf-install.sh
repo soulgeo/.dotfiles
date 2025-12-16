@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 printf '\033]0;aur-fzf-install\007'
-# fuzzy AUR search + install via yay (interactive, clears terminal before install)
 clear
 yay -Slq \
   | fzf --layout=reverse \
