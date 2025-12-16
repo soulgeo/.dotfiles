@@ -10,7 +10,7 @@ fi
 STATE=$(cat "$STATE_FILE")
 
 if [ "$STATE" = "short" ]; then
-    date +"%H:%M  -  %A, %d"
+    date +"%I:%M %p"
 else
-    date +"%H:%M:%S  -  %A, %d"
+    date +"%H:%M:%S"
 fi
