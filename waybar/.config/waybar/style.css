@@ -2,8 +2,8 @@
 
 /* --- Global Styles --- */
 * {
-  font-family: "JetBrainsMono Nerd Font Propo";
-  font-size: 14px;
+  font-family: "Cascadia Code", "JetBrainsMono Nerd Font Propo";
+  font-size: 13px;
   min-height: 0;
   padding-right: 0px;
   padding-left: 0px;
@@ -309,11 +309,13 @@ tooltip {
 
 /* --- PulseAudio Slider Styles --- */
 
-#pulseaudio-slider {
+#pulseaudio-slider,
+#backlight-slider {
   margin: 0px 3px 10px 3px;
 }
 
-#pulseaudio-slider slider {
+#pulseaudio-slider slider,
+#backlight-slider slider {
   min-height: 0px;
   min-width: 0px;
   opacity: 0;
@@ -322,14 +324,16 @@ tooltip {
   box-shadow: none;
 }
 
-#pulseaudio-slider trough {
+#pulseaudio-slider trough,
+#backlight-slider trough {
   min-height: 6px;
   min-width: 80px;
   border-radius: 5px;
   background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
 }
 
-#pulseaudio-slider highlight {
+#pulseaudio-slider highlight,
+#backlight-slider highlight {
   min-width: 10px;
   border-radius: 5px;
   background-color: @fg; /* Matches your text color */

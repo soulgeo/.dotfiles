@@ -1,6 +1,6 @@
 [
   {
-    "output": ["DP-3"],
+    "output": ["DP-3", "eDP-1"],
     "layer": "top",
     "position": "top",
     "margin": "0 0 2 0",
@@ -9,15 +9,16 @@
     "modules-center": ["custom/clock"],
     "modules-right": [
       "group/audio",
+      "group/brightness",
       "bluetooth",
       "network",
-      "backlight",
       "battery",
       "custom/notification",
     ],
     "custom/wofi": {
       "format": "󰣇",
       "on-click": "wofi --show drun -a --normal-window -W 350 -H 300 -p \"Search...\"",
+      "tooltip": false,
     },
     "hyprland/workspaces": {
       "format": "{name}",
@@ -29,7 +30,7 @@
       "exec": "~/.config/waybar/scripts/toggle-clock.sh",
       "interval": 1,
       "return-type": "string",
-      "tooltip": "false",
+      "tooltip": false,
       "tooltip-format": "",
       "on-click": "~/.config/waybar/scripts/toggle-clock-click.sh",
     },
@@ -70,7 +71,7 @@
     },
     "network": {
       "format": "{ifname}",
-      "format-wifi": "{essid} ({signalStrength}%) 󰤢",
+      "format-wifi": "{essid} 󰤢",
       "format-ethernet": "󰈀",
       "format-disconnected": "󰤠",
       "tooltip-format": "{ifname} via {gwaddr} 󰈀",
@@ -81,10 +82,24 @@
       "interval": 5,
       "on-click": "alacritty --title Impala -e impala",
     },
+    "group/brightness": {
+      "orientation": "horizontal",
+      "drawer": {
+        "transition-duration": 300,
+        "children-class": "not-power",
+        "transition-left-to-right": true,
+      },
+      "modules": ["backlight", "backlight/slider"],
+    },
     "backlight": {
-      "format": "{icon} {percent}%",
+      "format": "{percent}% {icon}",
       "format-icons": ["", "󰃜", "󰃛", "󰃞", "󰃝", "󰃟", "󰃠"],
       "tooltip": false,
+    },
+    "backlight/slider": {
+      "min": 0,
+      "max": 100,
+      "orientation": "horizontal",
     },
     "battery": {
       "interval": 2,
@@ -92,11 +107,11 @@
         "warning": 30,
         "critical": 15,
       },
-      "format": "{icon} {capacity}%",
-      "format-full": "{icon} {capacity}%",
-      "format-charging": " {capacity}%",
-      "format-plugged": " {capacity}%",
-      "format-alt": "{icon} {time}",
+      "format": "{capacity}% {icon}",
+      "format-full": "{capacity}% {icon}",
+      "format-charging": "{capacity}% ",
+      "format-plugged": "{capacity}% ",
+      "format-alt": "{time} {icon}",
       "format-icons": ["", "", "", "", ""],
     },
     "custom/notification": {
