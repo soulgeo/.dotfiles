@@ -25,8 +25,7 @@ window#waybar {
 /* --- Left Modules (Individual, Fully Rounded Blocks - With Horizontal Spacing & Simple Hover) --- */
 #custom-wofi,
 #workspaces,
-#custom-uptime,
-#cpu {
+#custom-uptime {
   /* background-color: #0d0d0d; */
   background-color: transparent;
   padding: 0.1rem 1rem;
@@ -189,17 +188,20 @@ window#waybar {
 #bluetooth,
 #pulseaudio,
 #group-audio,
+#group-tray-expander,
 #backlight,
 #network,
+#tray,
 #custom-lock,
 #battery,
+#cpu,
 #custom-notification,
 #custom-power {
   /* background-color: #0d0d0d; */
   border-radius: 2px;
   background-color: transparent;
-  padding: 0.1rem 1rem;
-  margin: 4px 0px 4px 0px;
+  padding: 2px 4px;
+  margin: 2px 8px 2px 8px;
   box-shadow: none;
   min-width: 0;
   border: none;
@@ -219,6 +221,14 @@ window#waybar {
 #custom-power:hover {
   color: @fg;
   /* background-color: rgb(41, 41, 41); */
+}
+
+#tray {
+  margin-right: 16px;
+}
+
+#custom-expand-icon {
+  margin-right: 18px;
 }
 
 #custom-spotify {
@@ -242,6 +252,10 @@ window#waybar {
 }
 
 #cpu {
+  color: @grey;
+}
+
+#cpu:hover {
   color: @fg;
 }
 
