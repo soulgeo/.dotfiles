@@ -1,20 +1,21 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
-printf '\033]0;aur-fzf-install\007'
+fzf_args=(
+  --multi
+  --preview 'pacman -Sii {1}'
+  --preview-label='alt-p: toggle description, alt-j/k: scroll, tab: multi-select'
+  --preview-label-pos='bottom'
+  --preview-window 'down:65%:wrap'
+  --bind 'alt-p:toggle-preview'
+  --bind 'alt-d:preview-half-page-down,alt-u:preview-half-page-up'
+  --bind 'alt-k:preview-up,alt-j:preview-down'
+  --color 'pointer:green,marker:green'
+)
 
-if [ -f "$HOME/.profile" ]; then
-    source "$HOME/.profile"
+pkg_names=$(pacman -Slq | fzf "${fzf_args[@]}")
+
+if [[ -n "$pkg_names" ]]; then
+  # Convert newline-separated selections to space-separated for yay
+  echo "$pkg_names" | tr '\n' ' ' | xargs sudo pacman -S --noconfirm
+  omarchy-show-done
 fi
-
-# Optional: Disable fastfetch/neofetch for this session to keep it clean
-export NO_FASTFETCH=1
-
-clear
-
-pacman -Slq | fzf --layout=reverse \
-    --preview 'pacman -Si {}' \
-    --preview-window=down:60%:wrap \
-    --bind "enter:execute(bash -lc 'clear; sudo pacman -S \"{}\"' < /dev/tty > /dev/tty 2>&1)+abort"
-
-echo
-read -n 1 -s -r -p "Press any key to close..."

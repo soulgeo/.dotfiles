@@ -1,20 +1,24 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
-printf '\033]0;aur-fzf-install\007'
+fzf_args=(
+  --multi
+  --preview 'yay -Siia {1}'
+  --preview-label='alt-p: toggle description, alt-b/B: toggle PKGBUILD, alt-j/k: scroll, tab: multi-select'
+  --preview-label-pos='bottom'
+  --preview-window 'down:65%:wrap'
+  --bind 'alt-p:toggle-preview'
+  --bind 'alt-d:preview-half-page-down,alt-u:preview-half-page-up'
+  --bind 'alt-k:preview-up,alt-j:preview-down'
+  --bind 'alt-b:change-preview:yay -Gpa {1} | tail -n +5'
+  --bind 'alt-B:change-preview:yay -Siia {1}'
+  --color 'pointer:green,marker:green'
+)
 
-if [ -f "$HOME/.profile" ]; then
-    source "$HOME/.profile"
+pkg_names=$(yay -Slqa | fzf "${fzf_args[@]}")
+
+if [[ -n "$pkg_names" ]]; then
+  # Convert newline-separated selections to space-separated for yay
+  echo "$pkg_names" | tr '\n' ' ' | xargs yay -S --noconfirm
+  sudo updatedb
+  omarchy-show-done
 fi
-
-# Optional: Disable fastfetch/neofetch for this session to keep it clean
-export NO_FASTFETCH=1
-
-clear
-
-yay -Slq | fzf --layout=reverse \
-    --preview 'yay -Si {}' \
-    --preview-window=down:60%:wrap \
-    --bind "enter:execute(bash -lc 'clear; yay -S \"{}\"' < /dev/tty > /dev/tty 2>&1)+abort"
-
-echo
-read -n 1 -s -r -p "Press any key to close..."
