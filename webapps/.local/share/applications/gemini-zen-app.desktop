@@ -4,6 +4,6 @@ Type=Application
 Name=Gemini
 Comment=Open Gemini in Zen Browser
 Exec=zen-browser -P "WebAppProfile" --name "gemini-zen-app" --new-window "https://gemini.google.com/"
-Icon=/home/twel/Pictures/Icons/google-gemini-icon-515536063.png
+Icon=google-gemini-icon-515536063
 Terminal=false
 Categories=Network;WebBrowser;
