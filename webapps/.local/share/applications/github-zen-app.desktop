@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=GitHub
+Comment=Open GitHub in Zen Browser
+Exec=zen-browser -P "WebAppProfile" --name "github-zen-app" --new-window "https://github.com/"
+Icon=/home/twel/Pictures/Icons/github-logo-transparent-free-png-2853493505.png
+Terminal=false
+Categories=Network;WebBrowser;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=YouTube
+Comment=Open YouTube in Zen Browser
+Exec=zen-browser -P "WebAppProfile" --name "youtube-zen-app" --new-window "https://youtube.com/"
+Icon=/home/twel/Pictures/Icons/youtube_PNG102352-2157664998.png
+Terminal=false
+Categories=Network;WebBrowser;

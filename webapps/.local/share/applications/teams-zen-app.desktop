@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Microsoft Teams
+Comment=Open Microsoft Teams in Zen Browser
+Exec=zen-browser -P "WebAppProfile" --name "teams-zen-app" --new-window "https://teams.microsoft.com/v2/"
+Icon=/home/twel/Pictures/Icons/pngwing.com.png
+Terminal=false
+Categories=Network;WebBrowser;
