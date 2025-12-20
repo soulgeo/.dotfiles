@@ -1,5 +1,7 @@
 #!/bin/bash
 
+source "$HOME/.bashrc"
+
 fzf_args=(
   --multi
   --preview 'pacman -Sii {1}'
@@ -9,7 +11,6 @@ fzf_args=(
   --bind 'alt-p:toggle-preview'
   --bind 'alt-d:preview-half-page-down,alt-u:preview-half-page-up'
   --bind 'alt-k:preview-up,alt-j:preview-down'
-  --color 'pointer:green,marker:green'
 )
 
 pkg_names=$(pacman -Slq | fzf "${fzf_args[@]}")

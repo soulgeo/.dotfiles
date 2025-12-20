@@ -1,4 +1,3 @@
-
 export FZF_DEFAULT_OPTS="
   $FZF_DEFAULT_OPTS
 	--color=fg:#a7a7a7

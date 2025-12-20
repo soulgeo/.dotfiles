@@ -1,5 +1,7 @@
 #!/bin/bash
 
+source "$HOME/.bashrc"
+
 fzf_args=(
   --multi
   --preview 'yay -Siia {1}'
@@ -11,7 +13,6 @@ fzf_args=(
   --bind 'alt-k:preview-up,alt-j:preview-down'
   --bind 'alt-b:change-preview:yay -Gpa {1} | tail -n +5'
   --bind 'alt-B:change-preview:yay -Siia {1}'
-  --color 'pointer:green,marker:green'
 )
 
 pkg_names=$(yay -Slqa | fzf "${fzf_args[@]}")
