@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OPTIONS=$'󰐥 Shutdown\n󰤄 Suspend\n󰜉 Reboot\n Lock\n󰗽 Logout\n Cancel'
+OPTIONS=$'󰐥 Shutdown\n󰤄 Suspend\n󰜉 Reboot\n Lock\n󰗽 Logout\n󰜺 Cancel'
 
 # Show menu (do NOT use -j/json output)
-choice=$(printf "%s\n" "$OPTIONS" | wofi --show dmenu --normal-window -W 250 -H 180 -p "Power" --no-fuzzy --no-sort --allow-markup) || exit 0
+choice=$(printf "%s\n" "$OPTIONS" | wofi --show dmenu --normal-window -W 250 -H 210 -p "Power" --no-fuzzy --no-sort --allow-markup --cache-file /dev/null -i) || exit 0
 
 # Remove leading icons/non-alphanumeric characters and trim whitespace.
 # This makes matching robust even if icons are multi-byte or differently normalized.
