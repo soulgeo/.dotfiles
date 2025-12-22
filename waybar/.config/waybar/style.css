@@ -298,7 +298,7 @@ window#waybar {
 }
 
 #battery {
-  color: @fg;
+  color: @grey;
 }
 
 #battery.charging {
