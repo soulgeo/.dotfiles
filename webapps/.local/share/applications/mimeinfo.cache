@@ -1,0 +1,8 @@
+[MIME Cache]
+application/vnd.mozilla.xul+xml=zen-default-strict.desktop;
+application/xhtml+xml=zen-default-strict.desktop;
+text/html=zen-default-strict.desktop;
+text/mml=zen-default-strict.desktop;
+text/xml=zen-default-strict.desktop;
+x-scheme-handler/http=zen-default-strict.desktop;
+x-scheme-handler/https=zen-default-strict.desktop;
