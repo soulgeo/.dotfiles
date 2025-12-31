@@ -2,6 +2,7 @@
 # Author: Daniel Fichtinger
 # License: MIT
 gui:
+  border: single
   authorColors:
     # Recommended: Set your own name to this color!
     # "Daniel Fichtinger": "#E49A44"
