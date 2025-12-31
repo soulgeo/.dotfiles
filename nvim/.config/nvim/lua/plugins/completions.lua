@@ -59,6 +59,7 @@ return {
             "hrsh7th/cmp-nvim-lsp",
             "saadparwaiz1/cmp_luasnip",
             "L3MON4D3/LuaSnip",
+            "roobert/tailwindcss-colorizer-cmp.nvim",
         },
         config = function()
             local cmp = require("cmp")
@@ -83,6 +84,10 @@ return {
                 window = {
                     completion = cmp.config.window.bordered(),
                     documentation = cmp.config.window.bordered(),
+                },
+
+                formatting = {
+                    format = require("tailwindcss-colorizer-cmp").formatter,
                 },
 
                 mapping = cmp.mapping.preset.insert({

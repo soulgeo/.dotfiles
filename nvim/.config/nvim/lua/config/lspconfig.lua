@@ -6,6 +6,7 @@ local default_servers = {
     "pyright",
     "ts_ls",
     "eslint",
+    "tailwindcss",
 }
 
 -- lsps with default config

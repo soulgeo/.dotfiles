@@ -5,6 +5,7 @@ local servers = {
     "eslint",
     "gopls",
     "emmet_ls",
+    "tailwindcss",
     -- "omnisharp",
 }
 
