@@ -34,6 +34,9 @@ vim.keymap.set({ "n", "v" }, "N", "Nzzzv", { noremap = true, silent = true })
 -- Kill last search highlight
 vim.keymap.set("n", "<Esc>", "<Esc>:noh<CR>", { noremap = true, silent = true })
 
+-- Themery
+vim.keymap.set("n", "<leader>th", ":Themery<CR>", { noremap = true, silent = true })
+
 -- Twilight
 vim.keymap.set("n", "<leader>tw", ":Twilight<CR>", { noremap = true, silent = true })
 
