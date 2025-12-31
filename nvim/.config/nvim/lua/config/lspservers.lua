@@ -6,7 +6,6 @@ local servers = {
     "gopls",
     "emmet_ls",
     "tailwindcss",
-    -- "omnisharp",
 }
 
 return servers

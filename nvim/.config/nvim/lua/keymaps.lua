@@ -37,6 +37,9 @@ vim.keymap.set("n", "<Esc>", "<Esc>:noh<CR>", { noremap = true, silent = true })
 -- Themery
 vim.keymap.set("n", "<leader>th", ":Themery<CR>", { noremap = true, silent = true })
 
+-- Save without formatting
+vim.keymap.set("n", "<leader>sn", "<cmd>noautocmd w<CR>", { desc = "Save without formatting" })
+
 -- Twilight
 vim.keymap.set("n", "<leader>tw", ":Twilight<CR>", { noremap = true, silent = true })
 
