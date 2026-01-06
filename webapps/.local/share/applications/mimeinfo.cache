@@ -1,8 +1,22 @@
 [MIME Cache]
 application/vnd.mozilla.xul+xml=zen-default-strict.desktop;
+application/x-shellscript=nvim-terminal.desktop;
 application/xhtml+xml=zen-default-strict.desktop;
 text/html=zen-default-strict.desktop;
 text/mml=zen-default-strict.desktop;
+text/plain=nvim-terminal.desktop;
+text/x-c=nvim-terminal.desktop;
+text/x-c++=nvim-terminal.desktop;
+text/x-c++hdr=nvim-terminal.desktop;
+text/x-c++src=nvim-terminal.desktop;
+text/x-chdr=nvim-terminal.desktop;
+text/x-csrc=nvim-terminal.desktop;
+text/x-java=nvim-terminal.desktop;
+text/x-makefile=nvim-terminal.desktop;
+text/x-moc=nvim-terminal.desktop;
+text/x-pascal=nvim-terminal.desktop;
+text/x-tcl=nvim-terminal.desktop;
+text/x-tex=nvim-terminal.desktop;
 text/xml=zen-default-strict.desktop;
 x-scheme-handler/http=zen-default-strict.desktop;
 x-scheme-handler/https=zen-default-strict.desktop;

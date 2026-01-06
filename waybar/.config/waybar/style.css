@@ -57,7 +57,7 @@ window#waybar {
 #workspaces {
   color: #f5bd25;
   padding: 2px;
-  margin-left: 10px;
+  margin-left: 5px;
   /* Margin from the far left edge */
   margin-right: 5px;
   /* Spacing after the workspaces module */

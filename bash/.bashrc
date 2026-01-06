@@ -32,7 +32,7 @@ alias tmedit='tmuxifier edit-session'
 alias tmload='tmuxifier load-session'
 
 alias dj='python manage.py'
-alias dcup='docker-compose up'
+alias dc='docker compose'
 
 export EDITOR="nvim"
 export ELECTRON_OZONE_PLATFORM_HINT="auto"
