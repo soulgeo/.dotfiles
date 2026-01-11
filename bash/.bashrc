@@ -44,7 +44,7 @@ if ps -o comm= -p $(ps -o ppid= -p $$) | grep -qi alacritty ; then
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$PATH:/home/TWEL/go/bin"
+export PATH="$HOME/go/bin:$PATH"
 export PATH="$HOME/.tmux/plugins/tmuxifier/bin:$PATH"
 
 wd-stop() {

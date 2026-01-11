@@ -5,7 +5,7 @@
     "position": "top",
     "margin": "0 0 2 0",
     "spacing": 0,
-    "modules-left": ["custom/wofi", "hyprland/workspaces"],
+    "modules-left": ["custom/wofi", "custom/separator", "hyprland/workspaces"],
     "modules-center": ["custom/clock"],
     "modules-right": [
       "group/tray-expander",
@@ -21,6 +21,10 @@
       "format": "󰣇",
       "on-click": "wofi --show drun -a --normal-window -W 350 -H 300 -p \"Search...\"",
       "tooltip": false,
+    },
+    "custom/separator": {
+        "format": "|",
+        "tooltip": false
     },
     "hyprland/workspaces": {
       "format": "{icon}",
