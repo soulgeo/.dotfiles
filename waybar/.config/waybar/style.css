@@ -43,17 +43,21 @@ window#waybar {
 }
 
 #custom-wofi {
-  font-size: 19px;
+  font-size: 17px;
   color: @fg;
-  padding-right: 9px;
+  padding-top: 2px;
+  padding-right: 4px;
   padding-bottom: 2px;
-  margin-left: 1px;
 }
 
 #custom-separator {
-  color: @grey;
-  padding-right: 2px;
-  padding-left: 2px;
+  border: none;
+  border-right: 1px solid @grey;
+  color: transparent;
+  font-size: 0px;
+  padding: 0;
+  margin: 8px 5px;
+  min-height: 10px;
 }
 
 #custom-wofi:hover {
@@ -116,8 +120,8 @@ window#waybar {
 #custom-clock {
   /* background-color: #0d0d0d; */
   background-color: transparent;
-  padding: 0.1rem 1rem;
-  margin: 4px 3px 4px 3px;
+  padding: 0.1rem 4px;
+  margin: 4px 3px 4px 0px;
   border-radius: 2px;
   /* This module is always rounded */
   /*box-shadow: 0 1px 3px rgba(153, 209, 219, 0.2);*/

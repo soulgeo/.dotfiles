@@ -5,8 +5,8 @@
     "position": "top",
     "margin": "0 0 2 0",
     "spacing": 0,
-    "modules-left": ["custom/wofi", "custom/separator", "hyprland/workspaces"],
-    "modules-center": ["custom/clock"],
+    "modules-left": ["custom/wofi", "custom/separator", "custom/clock"],
+    "modules-center": ["hyprland/workspaces"],
     "modules-right": [
       "group/tray-expander",
       "bluetooth",
@@ -23,8 +23,8 @@
       "tooltip": false,
     },
     "custom/separator": {
-        "format": "|",
-        "tooltip": false
+      "format": " ",
+      "tooltip": false,
     },
     "hyprland/workspaces": {
       "format": "{icon}",
