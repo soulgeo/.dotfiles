@@ -1,7 +1,16 @@
 return {
     {
         "stevearc/conform.nvim",
-        event = "BufWritePre", -- uncomment for format on save
+        keys = {
+            {
+                "<leader>fm",
+                function()
+                    require("conform").format({ lsp_fallback = true })
+                end,
+                mode = "n",
+                desc = "Format buffer",
+            },
+        },
         opts = require("config.conform"),
     },
     {

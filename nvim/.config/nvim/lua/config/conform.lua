@@ -20,11 +20,6 @@ local options = {
             prepend_args = { "--max-len=80" },
         },
     },
-
-    format_on_save = {
-        timeout_ms = 5000,
-        lsp_fallback = true,
-    },
 }
 
 -- === Helper to add all Prettier filetypes ===
