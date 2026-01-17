@@ -2,5 +2,6 @@
 # Alacritty loads imports in order, so the LAST file wins.
 general.import = [
     "~/.config/alacritty/base.toml",
+    "~/.config/alacritty/theme.toml",
     "~/.config/alacritty/local.toml"
 ]
