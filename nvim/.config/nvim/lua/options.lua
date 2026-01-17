@@ -4,7 +4,12 @@ vim.g.loaded_netrwPlugin = 1
 vim.opt.termguicolors = true
 vim.opt.fillchars = { eob = " " }
 
-vim.cmd.colorscheme("ashen")
+local theme_file = vim.fn.stdpath("config") .. "/lua/current-theme.lua"
+if vim.fn.filereadable(theme_file) == 1 then
+    require("current-theme")
+else
+    vim.cmd.colorscheme("ashen")
+end
 
 vim.cmd("set expandtab")
 vim.cmd("set tabstop=4")
