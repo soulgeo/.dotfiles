@@ -89,7 +89,7 @@ window#waybar {
   color: #ffffff;
   border-radius: 0;
   /* Workspaces buttons are always rounded */
-  padding: 4px 10px 2px 10px;
+  padding: 4px 15px 2px 15px;
   background: transparent;
   transition: all 0.2s ease-in-out;
   border: none;
@@ -103,6 +103,10 @@ window#waybar {
   font-size: 12px;
 }
 
+#workspaces button.empty {
+  color: @grey;
+}
+
 #workspaces button.active {
   color: @red_glowing;
   /* background-color: rgba(128, 128, 128, 0.1); */
@@ -113,7 +117,6 @@ window#waybar {
 #workspaces button:hover {
   background: rgb(41, 41, 41);
   /* Reference bright hover color */
-  color: #ffffff;
 }
 
 /* --- Center Module (Individual, Fully Rounded Block - With Simple Hover) --- */

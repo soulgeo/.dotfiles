@@ -11,6 +11,8 @@ return {
             merge_override = {
                 ["@tag"] = { "orange_glow", nil }, -- Default: All tags Orange
                 ["@tag.builtin"] = { "orange_glow", nil }, -- Ensure builtins are Orange
+                NormalFloat = { "g_3", "g_11" },
+                FloatBorder = { "g_7", nil },
                 -- ["@tag.delimiter"] = { "orange_glow", nil },
                 -- ["@constructor"] = { "orange_glow", nil },
                 -- htmlTagName = { "orange_glow", nil },
