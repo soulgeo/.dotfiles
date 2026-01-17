@@ -61,7 +61,7 @@ window#waybar {
 }
 
 #custom-wofi:hover {
-  color: @blue;
+  color: @info;
 }
 
 #workspaces {
@@ -108,10 +108,10 @@ window#waybar {
 }
 
 #workspaces button.active {
-  color: @red_glowing;
+  color: @accent;
   /* background-color: rgba(128, 128, 128, 0.1); */
   /* box-shadow: inset 0 0 0 1px rgba(209, 209, 209, 0.2); */
-  border-color: @red_glowing;
+  border-color: @accent;
 }
 
 #workspaces button:hover {
@@ -191,7 +191,7 @@ window#waybar {
 /* --- Highlighted state for Pomodoro module when running (work or break) --- */
 #custom-pomodoro.work,
 #custom-pomodoro.break {
-  color: @red_glowing;
+  color: @accent;
   /* Text color consistent with active workspaces button */
   background-color: rgba(209, 209, 209, 0.1);
   /* Background color consistent with active workspaces button */
@@ -249,7 +249,7 @@ window#waybar {
 }
 
 #custom-spotify {
-  color: @green;
+  color: @success;
 }
 
 #custom-notification {
@@ -260,7 +260,7 @@ window#waybar {
 
 #custom-power {
   font-size: 14px;
-  color: @red_glowing;
+  color: @accent;
   margin-right: 7px;
 }
 
@@ -290,7 +290,7 @@ window#waybar {
 }
 
 #network {
-  color: @red_glowing;
+  color: @accent;
 }
 
 #network.disconnected {
@@ -307,11 +307,11 @@ window#waybar {
 }
 
 #bluetooth.on {
-  color: @red_glowing;
+  color: @accent;
 }
 
 #bluetooth.connected {
-  color: @green;
+  color: @success;
 }
 
 #battery {
@@ -319,11 +319,11 @@ window#waybar {
 }
 
 #battery.charging {
-  color: @green;
+  color: @success;
 }
 
 #battery.warning:not(.charging) {
-  color: @orange_glow;
+  color: @warning;
 }
 
 /* --- Tooltip Styles --- */
