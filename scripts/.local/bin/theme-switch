@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+
+if [ -z "$1" ]; then
+    echo "Usage: theme-switch <theme_name>"
+    echo "Available themes: ashen, catppuccin"
+    exit 1
+fi
+
+THEME=$1
+WALLPAPER_DIR="$HOME/wallpaper"
+
+echo "Switching system theme to: $THEME..."
+
+# --- 1. Wallpaper (AWWW) ---
+# Doing this early so it transitions while other things process
+if command -v awww >/dev/null; then
+    WALLPAPER_FILE=""
+    if [ "$THEME" = "ashen" ]; then
+        WALLPAPER_FILE="$WALLPAPER_DIR/ashen/escape.jpg"
+    elif [ "$THEME" = "catppuccin" ]; then
+        WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin/catppuccin-street.jpg"
+    fi
+
+    if [ -f "$WALLPAPER_FILE" ]; then
+        (awww img "$WALLPAPER_FILE" --transition-type wipe --transition-angle 30 --transition-fps 144 --transition-duration 1.5) &
+    else
+        echo "Warning: Wallpaper not found at $WALLPAPER_FILE"
+    fi
+fi
+
+# --- 2. Alacritty & FZF ---
+if command -v alacritty-theme-switch >/dev/null; then
+    alacritty-theme-switch "$THEME" >/dev/null &
+fi
+
+# --- 3. Tmux ---
+if command -v tmux-theme-switch >/dev/null; then
+    tmux-theme-switch "$THEME" >/dev/null &
+fi
+
+# --- 4. Waybar ---
+if command -v waybar-theme-switch >/dev/null; then
+    waybar-theme-switch "$THEME" >/dev/null &
+fi
+
+# --- 5. Lazygit ---
+LG_DIR="$HOME/.config/lazygit"
+if [ -d "$LG_DIR" ]; then
+    (
+        cat "$LG_DIR/base-config.yml" "$LG_DIR/themes/$THEME.yml" > "$LG_DIR/config.yml"
+    ) &
+fi
+
+# --- 6. Lazydocker ---
+LD_DIR="$HOME/.config/lazydocker"
+if [ -d "$LD_DIR" ]; then
+    (
+        cat "$LD_DIR/base-config.yml" "$LG_DIR/themes/$THEME.yml" > "$LD_DIR/config.yml"
+    ) &
+fi
+
+# --- 7. Yazi & Yazi-Nvim ---
+YAZI_DIR="$HOME/.config/yazi"
+YAZI_NVIM_DIR="$HOME/.config/yazi-nvim"
+if [ -d "$YAZI_DIR" ]; then
+    (
+        ln -sf "$YAZI_DIR/theme-$THEME.toml" "$YAZI_DIR/theme.toml"
+        # Also update yazi-nvim if it exists
+        if [ -d "$YAZI_NVIM_DIR" ]; then
+            ln -sf "$YAZI_DIR/theme-$THEME.toml" "$YAZI_NVIM_DIR/theme.toml"
+        fi
+    ) &
+fi
+
+# --- 8. Neovim ---
+NVIM_THEME_DIR="$HOME/.config/nvim/lua"
+if [ "$THEME" = "ashen" ] || [ "$THEME" = "catppuccin" ]; then
+    printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" > "$NVIM_THEME_DIR/current-theme.lua"
+    
+    # Broadcast to running nvim instances
+    (
+        for sock in /run/user/$(id -u)/nvim.*; do
+            if [ -S "$sock" ]; then
+                # Use remote-expr to execute silently without showing in the command line
+                nvim --server "$sock" --remote-expr "luaeval('dofile(vim.fn.stdpath(\"config\") .. \"/lua/current-theme.lua\")')" >/dev/null 2>&1 &
+            fi
+        done
+    ) &
+fi
+
+wait
+echo "Done!"

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+THEME_DIR="$HOME/.config/waybar/themes"
+COLORS_FILE="$HOME/.config/waybar/colors.css"
+
+if [ -z "$1" ]; then
+    echo "Usage: waybar-theme-switch <theme_name>"
+    echo "Available themes:"
+    ls "$THEME_DIR" | sed 's/.css//'
+    exit 1
+fi
+
+THEME_FILE="$THEME_DIR/$1.css"
+
+if [ -f "$THEME_FILE" ]; then
+    ln -sf "$THEME_FILE" "$COLORS_FILE"
+    # Waybar usually reloads automatically when CSS changes, 
+    # but we can force a signal if needed.
+    pkill -USR2 waybar
+    echo "Switched Waybar to theme: $1"
+else
+    echo "Theme $1 not found in $THEME_DIR"
+    exit 1
+fi

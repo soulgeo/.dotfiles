@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+THEME_DIR="$HOME/.tmux/themes"
+CURRENT_THEME_LINK="$THEME_DIR/current.conf"
+
+if [ -z "$1" ]; then
+    echo "Usage: tmux-theme-switch <theme_name>"
+    echo "Available themes:"
+    ls "$THEME_DIR" | grep ".conf" | grep -v "current.conf" | sed 's/.conf//'
+    exit 1
+fi
+
+THEME_FILE="$THEME_DIR/$1.conf"
+
+if [ -f "$THEME_FILE" ]; then
+    # Update the symlink for persistence
+    ln -sf "$THEME_FILE" "$CURRENT_THEME_LINK"
+    
+    # Force tmux to reload the main config (which now sources current.conf)
+    tmux source-file ~/.tmux.conf
+    
+    echo "Switched to theme: $1 and refreshed tmux config."
+else
+    echo "Theme $1 not found in $THEME_DIR"
+    exit 1
+fi
