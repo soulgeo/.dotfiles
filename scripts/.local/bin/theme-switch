@@ -6,14 +6,14 @@ if [ -n "$1" ]; then
     THEME=$1
 else
     if command -v wofi >/dev/null; then
-        THEME=$(printf "ashen\ncatppuccin" | sort | wofi --show dmenu --normal-window -W 250 -H 150 --prompt "Theme Select" --cache-file /dev/null -i)
+        THEME=$(printf "ashen\ncatppuccin\ngruvbox" | sort | wofi --show dmenu --normal-window -W 250 -H 150 --prompt "Theme Select" --cache-file /dev/null -i)
         if [ -z "$THEME" ]; then
             echo "No theme selected."
             exit 1
         fi
     else
         echo "Usage: theme-switch <theme_name>"
-        echo "Available themes: ashen, catppuccin"
+        echo "Available themes: ashen, catppuccin, gruvbox"
         exit 1
     fi
 fi
@@ -29,6 +29,8 @@ if command -v awww >/dev/null; then
         WALLPAPER_FILE="$WALLPAPER_DIR/ashen/escape.jpg"
     elif [ "$THEME" = "catppuccin" ]; then
         WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin/catppuccin-street.jpg"
+    elif [ "$THEME" = "gruvbox" ]; then
+        WALLPAPER_FILE="$WALLPAPER_DIR/gruvbox/gruvbox-space.png"
     fi
 
     if [ -f "$WALLPAPER_FILE" ]; then
@@ -89,7 +91,7 @@ fi
 
 # --- 9. Neovim ---
 NVIM_THEME_DIR="$HOME/.config/nvim/lua"
-if [ "$THEME" = "ashen" ] || [ "$THEME" = "catppuccin" ]; then
+if [ "$THEME" = "ashen" ] || [ "$THEME" = "catppuccin" ] || [ "$THEME" = "gruvbox" ]; then
     printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" > "$NVIM_THEME_DIR/current-theme.lua"
     
     # Broadcast to running nvim instances

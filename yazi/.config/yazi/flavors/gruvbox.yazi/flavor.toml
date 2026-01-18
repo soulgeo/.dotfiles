@@ -1,0 +1,208 @@
+# vim:fileencoding=utf-8:foldmethod=marker
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#fe8019", bold = true }
+
+# Hovered
+hovered = { reversed = true, bold = true }
+preview_hovered = { underline = true }
+
+# Find
+find_keyword = { fg = "#8ec07c", bold = true, italic = true, underline = true }
+find_position = { fg = "#8ec07c", bg = "reset", bold = true, italic = true }
+
+# Marker
+marker_copied = { fg = "#b8bb26", bg = "#b8bb26" }
+marker_cut = { fg = "#fb4934", bg = "#fb4934" }
+marker_marked = { fg = "#fabd2f", bg = "#fabd2f" }
+marker_selected = { fg = "#fe8019", bg = "#fe8019" }
+
+# Count
+count_copied = { fg = "#282828", bg = "#b8bb26" }
+count_cut = { fg = "#282828", bg = "#fb4934" }
+count_selected = { fg = "#282828", bg = "#fe8019" }
+
+# Border
+border_symbol = "│"
+border_style = { fg = "#928374" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+active = { fg = "#282828", bg = "#a89984", bold = true }
+inactive = { fg = "#a89984", bg = "#3c3836" }
+
+# Separator
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+normal_main = { fg = "#282828", bg = "#a89984", bold = true }
+normal_alt = { fg = "#a89984", bg = "#3c3836" }
+
+# Select mode
+select_main = { fg = "#282828", bg = "#cc241d", bold = true }
+select_alt = { fg = "#cc241d", bg = "#3c3836" }
+
+# Unset mode
+unset_main = { fg = "#282828", bg = "#fe8019", bold = true }
+unset_alt = { fg = "#fe8019", bg = "#3c3836" }
+
+# : }}}
+
+
+# : Status bar {{{
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Progress
+progress_label = { fg = "#282828", bold = true }
+progress_normal = { fg = "#fe8019", bg = "#504945" }
+progress_error = { fg = "#cc241d", bg = "#504945" }
+
+# Permissions
+perm_sep = { fg = "#928374", bold = true }
+perm_type = { fg = "#fb4934" }
+perm_read = { fg = "#ebdbb2", bold = true }
+perm_write = { fg = "#fe8019", bold = true }
+perm_exec = { fg = "#fb4934", bold = true }
+
+# : }}}
+
+
+# : Pick {{{
+
+[pick]
+border = { fg = "#fe8019" }
+active = { fg = "#fb4934", bold = true }
+inactive = {}
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border = { fg = "#fb4934" }
+title = {}
+value = {}
+selected = { reversed = true }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border = { fg = "#fb4934" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border = { fg = "#fe8019" }
+title = {}
+hovered = { fg = "#ebdbb2", underline = true }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+mask = { bg = "#3c3836" }
+cand = { fg = "#83a598" }
+rest = { fg = "#a89984" }
+desc = { fg = "#fb4934" }
+separator = "  "
+separator_style = { fg = "#fb4934" }
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+on = { fg = "#fe8019" }
+run = { fg = "#fb4934" }
+desc = { fg = "#ebdbb2" }
+hovered = { reversed = true, bold = true }
+footer = { fg = "#ebdbb2", bg = "#282828" }
+
+# : }}}
+
+
+# : Notify {{{
+
+[notify]
+title_info = { fg = "#ebdbb2" }
+title_warn = { fg = "#fabd2f" }
+title_error = { fg = "#fb4934" }
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border = { fg = "#fe8019" }
+title  = {}
+
+# Table
+tbl_cell = { fg = "#ebdbb2", reversed = true }
+tbl_col  = {}
+
+# : }}}
+
+
+# : Confirmation {{{
+
+[confirm]
+border     = { fg = "#fe8019" }
+title      = {}
+
+list       = {}
+btn_yes    = { reversed = true }
+btn_no     = {}
+btn_labels = [ " [Y]es  ", "  (N)o  " ]
+
+# : }}}
+
+
+# : File-specific styles {{{
+
+[filetype]
+
+rules = [
+  # Images
+  { mime = "image/*", fg = "#83a598" },
+
+  # Media
+  { mime = "{audio,video}/*", fg = "#fe8019" },
+
+  # Archives
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#fb4934" },
+
+  # Documents
+  { mime = "application/{pdf,doc,rtf}", fg = "#fe8019" },
+
+  # Fallback
+  { name = "*", fg = "#ebdbb2" },
+  { name = "*/", fg = "#fb4934" },
+]
+
+# : }}}
