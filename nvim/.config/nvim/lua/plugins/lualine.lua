@@ -27,6 +27,15 @@ return {
                 custom.replace.c.bg = "none"
                 custom.inactive.c.bg = "none"
                 return custom
+            elseif vim.g.colors_name == "gruvbox" then
+                local custom = require("lualine.themes.gruvbox")
+                custom.normal.c.bg = "none"
+                custom.insert.c.bg = "none"
+                custom.visual.c.bg = "none"
+                custom.command.c.bg = "none"
+                custom.replace.c.bg = "none"
+                custom.inactive.c.bg = "none"
+                return custom
             else
                 return "auto"
             end
