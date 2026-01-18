@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 
-if [ -z "$1" ]; then
-    echo "Usage: theme-switch <theme_name>"
-    echo "Available themes: ashen, catppuccin"
-    exit 1
-fi
+export PATH="$HOME/.local/bin:$PATH"
 
-THEME=$1
+if [ -n "$1" ]; then
+    THEME=$1
+else
+    if command -v wofi >/dev/null; then
+        THEME=$(printf "ashen\ncatppuccin" | sort | wofi --show dmenu --normal-window -W 250 -H 150 --prompt "Theme Select" --cache-file /dev/null -i)
+        if [ -z "$THEME" ]; then
+            echo "No theme selected."
+            exit 1
+        fi
+    else
+        echo "Usage: theme-switch <theme_name>"
+        echo "Available themes: ashen, catppuccin"
+        exit 1
+    fi
+fi
 WALLPAPER_DIR="$HOME/wallpaper"
 
 echo "Switching system theme to: $THEME..."
@@ -43,7 +53,12 @@ if command -v waybar-theme-switch >/dev/null; then
     waybar-theme-switch "$THEME" >/dev/null &
 fi
 
-# --- 5. Lazygit ---
+# --- 5. Wofi ---
+if command -v wofi-theme-switch >/dev/null; then
+    wofi-theme-switch "$THEME" >/dev/null &
+fi
+
+# --- 6. Lazygit ---
 LG_DIR="$HOME/.config/lazygit"
 if [ -d "$LG_DIR" ]; then
     (
@@ -51,7 +66,7 @@ if [ -d "$LG_DIR" ]; then
     ) &
 fi
 
-# --- 6. Lazydocker ---
+# --- 7. Lazydocker ---
 LD_DIR="$HOME/.config/lazydocker"
 if [ -d "$LD_DIR" ]; then
     (
@@ -59,7 +74,7 @@ if [ -d "$LD_DIR" ]; then
     ) &
 fi
 
-# --- 7. Yazi & Yazi-Nvim ---
+# --- 8. Yazi & Yazi-Nvim ---
 YAZI_DIR="$HOME/.config/yazi"
 YAZI_NVIM_DIR="$HOME/.config/yazi-nvim"
 if [ -d "$YAZI_DIR" ]; then
@@ -72,7 +87,7 @@ if [ -d "$YAZI_DIR" ]; then
     ) &
 fi
 
-# --- 8. Neovim ---
+# --- 9. Neovim ---
 NVIM_THEME_DIR="$HOME/.config/nvim/lua"
 if [ "$THEME" = "ashen" ] || [ "$THEME" = "catppuccin" ]; then
     printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" > "$NVIM_THEME_DIR/current-theme.lua"
