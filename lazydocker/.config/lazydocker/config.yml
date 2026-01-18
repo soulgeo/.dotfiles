@@ -2,27 +2,13 @@ gui:
   border: single
   authorColors:
     "*": "#B14242"
-theme:
-    activeBorderColor:
-      - "#fabd2f" # yellow
-      - bold
-    inactiveBorderColor:
-      - "#504945" # dark gray
-    optionsTextColor:
-      - "#83a598" # blue
-    selectedLineBgColor:
-      - "#3c3836" # dark gray
-    selectedRangeBgColor:
-      - "#3c3836" # dark gray
-    cherryPickedCommitBgColor:
-      - "#458588" # blue
-    cherryPickedCommitFgColor:
-      - "#ebdbb2" # foreground
-    unstagedChangesColor:
-      - "#fb4934" # red
-    stagedChangesColor:
-      - "#b8bb26" # green
-    trackedChangesColor:
-      - "#d79921" # yellow
-    defaultFgColor:
-      - "#ebdbb2"
+  theme:
+    activeBorderColor: ['#89b4fa', 'bold']
+    inactiveBorderColor: ['#6c7086']
+    searchingActiveBorderColor: ['#f9e2af', 'bold']
+    optionsTextColor: ['#89b4fa']
+    selectedLineBgColor: ['#313244']
+    cherryPickedCommitFgColor: ['#a6e3a1']
+    cherryPickedCommitBgColor: ['#45475a']
+    unstagedChangesColor: ['#f38ba8']
+    defaultFgColor: ['#cdd6f4']

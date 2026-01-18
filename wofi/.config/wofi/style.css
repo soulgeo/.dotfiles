@@ -4,33 +4,33 @@ window {
 }
 
 #outer-box {
-  background-color: #282828;
+  background-color: #1e1e2e;
   padding: 10px;
 }
 
 #input {
-  color: #ebdbb2;
-  background-color: #282828;
+  color: #cdd6f4;
+  background-color: #1e1e2e;
   border-width: 0;
   border-radius: 0;
   margin-bottom: 10px;
 }
 
 #entry {
-  color: #ebdbb2;
+  color: #cdd6f4;
   padding: 5px;
 }
 
 #entry:selected,
 #entry:selected label {
-  background-color: #3c3836;
-  color: #fb4934;
+  background-color: #313244;
+  color: #cba6f7;
 }
 
 #entry:selected {
   border-style: solid;
   border-width: 2px;
-  border-color: #fb4934;
+  border-color: #cba6f7;
   border-radius: 0;
 }
 
