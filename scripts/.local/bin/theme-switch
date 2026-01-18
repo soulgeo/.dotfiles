@@ -28,9 +28,9 @@ if command -v awww >/dev/null; then
     if [ "$THEME" = "ashen" ]; then
         WALLPAPER_FILE="$WALLPAPER_DIR/ashen/escape.jpg"
     elif [ "$THEME" = "catppuccin" ]; then
-        WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin/catppuccin-street.jpg"
+        WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin/street.jpg"
     elif [ "$THEME" = "gruvbox" ]; then
-        WALLPAPER_FILE="$WALLPAPER_DIR/gruvbox/gruvbox-space.png"
+        WALLPAPER_FILE="$WALLPAPER_DIR/gruvbox/space.png"
     fi
 
     if [ -f "$WALLPAPER_FILE" ]; then
