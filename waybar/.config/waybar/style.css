@@ -16,7 +16,7 @@ window#waybar {
   /* backdrop-filter: blur(5px); */
   color: @fg;
   font-weight: 500;
-  /* border-style: solid; */
+  border-style: none;
   /* border-width: 1px; */
   /* border-radius: 20px; */
   /* border-color: #444444; */
@@ -28,10 +28,9 @@ window#waybar {
 #custom-uptime {
   /* background-color: #0d0d0d; */
   background-color: transparent;
-  padding: 0.1rem 1rem;
-  margin: 4px 3px 4px 3px;
+  padding: 0;
+  margin: 0;
   /* 5px top/bottom margin, 0px left/right (base for individual control) */
-  border-radius: 2px;
   /* These modules are always rounded */
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   min-width: 0;
@@ -43,11 +42,11 @@ window#waybar {
 }
 
 #custom-wofi {
-  font-size: 17px;
+  /* background-color: alpha(@bg2, 0.4); */
+  font-size: 14px;
   color: @fg;
-  padding-top: 2px;
-  padding-right: 4px;
-  padding-bottom: 2px;
+  padding: 4px 15px 4px 15px;
+  border-bottom: 3px solid transparent;
 }
 
 #custom-separator {
@@ -61,13 +60,14 @@ window#waybar {
 }
 
 #custom-wofi:hover {
+  background-color: alpha(@bg2, 0.8);
   color: @info;
 }
 
 #workspaces {
   color: #f5bd25;
-  padding: 2px;
-  margin-left: 8px;
+  padding: 0;
+  margin-left: 0px;
   /* Margin from the far left edge */
   margin-right: 0px;
   /* Spacing after the workspaces module */
@@ -115,7 +115,7 @@ window#waybar {
 }
 
 #workspaces button:hover {
-  background: rgb(41, 41, 41);
+  background-color: alpha(@bg2, 0.8);
   /* Reference bright hover color */
 }
 
@@ -123,8 +123,8 @@ window#waybar {
 #custom-clock {
   /* background-color: #0d0d0d; */
   background-color: transparent;
-  padding: 0.1rem 4px;
-  margin: 4px 4px 4px 2px;
+  padding: 2px 10px 3px 10px;
+  margin: 4px 4px 4px 0px;
   border-radius: 2px;
   /* This module is always rounded */
   /*box-shadow: 0 1px 3px rgba(153, 209, 219, 0.2);*/
@@ -215,10 +215,10 @@ window#waybar {
 #custom-notification,
 #custom-power {
   /* background-color: #0d0d0d; */
-  border-radius: 2px;
+  border-radius: 0;
   background-color: transparent;
-  padding: 2px 4px;
-  margin: 2px 8px 2px 8px;
+  padding: 2px 0;
+  margin: 2px 15px 2px 15px;
   box-shadow: none;
   min-width: 0;
   border: none;
@@ -237,7 +237,6 @@ window#waybar {
 #custom-notification:hover,
 #custom-power:hover {
   color: @fg;
-  /* background-color: rgb(41, 41, 41); */
 }
 
 #tray {
@@ -253,8 +252,9 @@ window#waybar {
 }
 
 #custom-notification {
-  margin-right: 11px;
-  font-size: 16px;
+  font-size: 15px;
+  padding-top: 3px;
+  margin-left: 13px;
   color: @grey;
 }
 
@@ -283,6 +283,7 @@ window#waybar {
 
 #pulseaudio {
   color: @fg;
+  margin-right: 13px;
 }
 
 #backlight {
@@ -291,6 +292,8 @@ window#waybar {
 
 #network {
   color: @accent;
+  margin-right: 16px;
+  margin-left: 16px;
 }
 
 #network.disconnected {
@@ -303,7 +306,6 @@ window#waybar {
 
 #bluetooth {
   color: @grey;
-  /* font-size: 16px; */
 }
 
 #bluetooth.on {

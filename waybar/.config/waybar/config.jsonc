@@ -5,8 +5,8 @@
     "position": "top",
     "margin": "0 0 2 0",
     "spacing": 0,
-    "modules-left": ["custom/wofi", "custom/separator", "custom/clock"],
-    "modules-center": ["hyprland/workspaces"],
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["custom/clock"],
     "modules-right": [
       "group/tray-expander",
       "bluetooth",
@@ -48,6 +48,7 @@
       "tooltip": false,
       "tooltip-format": "",
       "on-click": "~/.config/waybar/scripts/toggle-clock-click.sh",
+      "format": "{}"
     },
     "group/audio": {
       "orientation": "horizontal",
@@ -89,6 +90,7 @@
     },
     "bluetooth": {
       "format": "󰂲",
+      "format-disabled": "",
       "format-on": "{icon}",
       "format-off": "{icon}",
       "format-connected": "{icon}",
@@ -249,6 +251,7 @@
       "tooltip": "false",
       "tooltip-format": "",
       "on-click": "~/.config/waybar/scripts/toggle-clock-click.sh",
+      "format": "  {}"
     },
   },
 ]

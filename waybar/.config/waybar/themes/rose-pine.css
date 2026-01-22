@@ -1,0 +1,20 @@
+@define-color bg #191724;
+@define-color bg2 #1f1d2e;
+@define-color fg #e0def4;
+@define-color grey #6e6a86;
+@define-color accent #c4a7e7;
+@define-color accent_dim #908caa;
+@define-color warning #f6c177;
+@define-color warning_dim #f6c177;
+@define-color warning_alt #ebbcba;
+@define-color success #31748f;
+@define-color info #9ccfd8;
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo";
+}
+
+window#waybar {
+    background-color: @bg;
+    color: @fg;
+}
