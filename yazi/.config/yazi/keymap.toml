@@ -1,0 +1,9 @@
+[[mgr.prepend_keymap]]
+on   = [ "g", "s" ]
+run  = "cd /mnt/Storage/"
+desc = "Go to Storage"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "u" ]
+run  = "cd /mnt/Storage/UNIPI/"
+desc = "Go to UNIPI"
