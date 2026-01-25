@@ -126,6 +126,10 @@ return {
                 }, {
                     { name = "buffer" },
                 }),
+                performance = {
+                    debounce = 400,
+                    throttle = 150,
+                },
             })
         end,
     },

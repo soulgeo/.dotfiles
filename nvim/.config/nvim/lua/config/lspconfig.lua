@@ -7,7 +7,6 @@ local default_servers = {
     "ts_ls",
     "eslint",
     "tailwindcss",
-    "htmx_lsp",
 }
 
 -- lsps with default config
@@ -15,11 +14,9 @@ vim.lsp.enable(default_servers)
 
 vim.lsp.config("html", {
     cmd = { "vscode-html-language-server", "--stdio" }, -- Mason installs this executable
-    filetypes = { "html", "htmldjango" },
+    filetypes = { "html", "htmldjango", "razor", "cshtml" },
 })
 vim.lsp.enable("html")
-
-vim.lsp.config("roslyn", {})
 
 vim.lsp.config("lua_ls", {
     settings = {
@@ -43,6 +40,9 @@ vim.lsp.config("lua_ls", {
     },
 })
 vim.lsp.enable("lua_ls")
+
+-- vim.lsp.config("roslyn", {})
+-- vim.lsp.enable("roslyn")
 
 vim.lsp.config("gopls", {
     on_attach = function(client, bufnr)
@@ -123,6 +123,8 @@ vim.lsp.config("emmet_ls", {
         "scss",
         "pug",
         "typescriptreact", -- Important for React/TS
+        "razor",
+        "cshtml",
     },
     -- optional: cutomize emmet behavior
     init_options = {

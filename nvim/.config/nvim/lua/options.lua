@@ -56,4 +56,13 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+vim.env.DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+
 vim.treesitter.language.register("mermaid", "mermaid")
+
+vim.filetype.add({
+    extension = {
+        razor = "razor",
+        cshtml = "razor",
+    },
+})

@@ -33,73 +33,49 @@ return {
     },
     {
         "seblyng/roslyn.nvim",
-        ---@module 'roslyn.config'
-        ---@type RoslynNvimConfig
-        ft = { "cs", "razor" },
-        opts = {
-            -- your configuration comes here; leave empty for default settings
-        },
-
-        -- ADD THIS:
-
-        dependencies = {
-            {
-                -- By loading as a dependencies, we ensure that we are available to set
-                -- the handlers for Roslyn.
-                "tris203/rzls.nvim",
-                config = true,
-            },
-        },
-        lazy = false,
+        ft = { "cs" },
         config = function()
-            -- Use one of the methods in the Integration section to compose the command.
-            local mason_registry = require("mason-registry")
-
-            local rzls_path = vim.fn.expand("$MASON/packages/rzls/libexec")
-            local cmd = {
-                "roslyn",
-                "--stdio",
-                "--logLevel=Information",
-                "--extensionLogDirectory=" .. vim.fs.dirname(vim.lsp.get_log_path()),
-                "--razorSourceGenerator=" .. vim.fs.joinpath(rzls_path, "Microsoft.CodeAnalysis.Razor.Compiler.dll"),
-                "--razorDesignTimePath="
-                    .. vim.fs.joinpath(rzls_path, "Targets", "Microsoft.NET.Sdk.Razor.DesignTime.targets"),
-                "--extension",
-                vim.fs.joinpath(rzls_path, "RazorExtension", "Microsoft.VisualStudioCode.RazorExtension.dll"),
-            }
-
-            vim.lsp.config("roslyn", {
-                cmd = cmd,
-                handlers = require("rzls.roslyn_handlers"),
+            require("roslyn").setup({
+                filewatching = false,
+                broad_search = false,
                 settings = {
+                    ["csharp|completion"] = {
+                        dotnet_show_completion_items_from_unimported_namespaces = false,
+                        dotnet_show_name_completion_suggestions = false,
+                    },
+                    ["csharp|background_analysis"] = {
+                        dotnet_analyzer_diagnostics_scope = "openFiles",
+                        dotnet_compiler_diagnostics_scope = "openFiles",
+                    },
                     ["csharp|inlay_hints"] = {
-                        csharp_enable_inlay_hints_for_implicit_object_creation = true,
-                        csharp_enable_inlay_hints_for_implicit_variable_types = true,
-
-                        csharp_enable_inlay_hints_for_lambda_parameter_types = true,
-                        csharp_enable_inlay_hints_for_types = true,
-                        dotnet_enable_inlay_hints_for_indexer_parameters = true,
-                        dotnet_enable_inlay_hints_for_literal_parameters = true,
-                        dotnet_enable_inlay_hints_for_object_creation_parameters = true,
-                        dotnet_enable_inlay_hints_for_other_parameters = true,
-                        dotnet_enable_inlay_hints_for_parameters = true,
-                        dotnet_suppress_inlay_hints_for_parameters_that_differ_only_by_suffix = true,
-                        dotnet_suppress_inlay_hints_for_parameters_that_match_argument_name = true,
-                        dotnet_suppress_inlay_hints_for_parameters_that_match_method_intent = true,
+                        csharp_enable_inlay_hints_for_implicit_object_creation = false,
+                        csharp_enable_inlay_hints_for_implicit_variable_types = false,
+                        csharp_enable_inlay_hints_for_lambda_parameter_types = false,
+                        csharp_enable_inlay_hints_for_types = false,
+                        dotnet_enable_inlay_hints_for_indexer_parameters = false,
+                        dotnet_enable_inlay_hints_for_literal_parameters = false,
+                        dotnet_enable_inlay_hints_for_object_creation_parameters = false,
+                        dotnet_enable_inlay_hints_for_other_parameters = false,
+                        dotnet_enable_inlay_hints_for_parameters = false,
                     },
                     ["csharp|code_lens"] = {
-                        dotnet_enable_references_code_lens = true,
+                        dotnet_enable_references_code_lens = false,
                     },
                 },
-            })
-            vim.lsp.enable("roslyn")
-        end,
-        init = function()
-            -- We add the Razor file types before the plugin loads.
-            vim.filetype.add({
-                extension = {
-                    razor = "razor",
-                    cshtml = "razor",
+                on_attach = function(client)
+                    client.server_capabilities.semanticTokensProvider = nil
+                end,
+                capabilities = vim.tbl_deep_extend("force", require("cmp_nvim_lsp").default_capabilities(), {
+                    textDocument = {
+                        completion = {
+                            completionItem = {
+                                snippetSupport = false
+                            }
+                        }
+                    }
+                }),
+                flags = {
+                    debounce_text_changes = 800,
                 },
             })
         end,
