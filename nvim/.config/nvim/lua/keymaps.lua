@@ -50,3 +50,11 @@ vim.keymap.set("n", "<leader>dg", vim.diagnostic.open_float, {})
 vim.keymap.set("n", "<leader>ee", "oif err != nil {<CR>}<Esc>Oreturn err<Esc>")
 vim.keymap.set("n", "<leader>ef", 'oif err != nil {<CR>}<Esc>Olog.Fatalf("error: %s\\n", err.Error())<Esc>jj')
 vim.keymap.set("n", "<leader>el", 'oif err != nil {<CR>}<Esc>O.logger.Error("error", "error", err)<Esc>jj')
+
+-- Split Screen
+vim.keymap.set("n", "<leader>sv", ":vsplit<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>sh", ":split<CR>", { noremap = true, silent = true })
+
+-- Navigate buffers
+vim.keymap.set('n', 'H', ':bprevious<CR>', { desc = 'Prev buffer', noremap = true, silent = true })
+vim.keymap.set('n', 'L', ':bnext<CR>', { desc = 'Next buffer', noremap = true, silent = true })
