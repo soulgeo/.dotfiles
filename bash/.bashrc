@@ -88,3 +88,4 @@ if [ -d ".venv" ]; then
 fi
 
 
+export PATH="$PATH:$HOME/.dotnet/tools"
