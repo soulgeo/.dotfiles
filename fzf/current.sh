@@ -1,0 +1,1 @@
+/home/twel/.config/fzf/catppuccin-latte.sh

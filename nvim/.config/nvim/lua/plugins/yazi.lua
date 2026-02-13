@@ -31,6 +31,20 @@ return {
         keymaps = {
             show_help = "<f1>",
         },
+        hooks = {
+            yazi_opened = function(_, yazi_buffer_id, _)
+                local wins = vim.fn.win_findbuf(yazi_buffer_id)
+                if wins and #wins > 0 then
+                    for _, win in ipairs(wins) do
+                        vim.api.nvim_win_set_option(
+                            win,
+                            "winhighlight",
+                            "NormalFloat:Normal,FloatBorder:Normal"
+                        )
+                    end
+                end
+            end,
+        },
     },
     init = function()
         vim.g.loaded_netrwPlugin = 1

@@ -6,14 +6,14 @@ if [ -n "$1" ]; then
     THEME=$1
 else
     if command -v wofi >/dev/null; then
-        THEME=$(printf "ashen\ncatppuccin\ngruvbox\nrose-pine" | sort | wofi --show dmenu --normal-window -W 250 -H 150 --prompt "Theme Select" --cache-file /dev/null -i)
+        THEME=$(printf "ashen\ncatppuccin\ngruvbox\nrose-pine\ncatppuccin-latte" | sort | wofi --show dmenu --normal-window -W 250 -H 150 --prompt "Theme Select" --cache-file /dev/null -i)
         if [ -z "$THEME" ]; then
             echo "No theme selected."
             exit 1
         fi
     else
         echo "Usage: theme-switch <theme_name>"
-        echo "Available themes: ashen, catppuccin, gruvbox, rose-pine"
+        echo "Available themes: ashen, catppuccin, gruvbox, rose-pine, catppuccin-latte"
         exit 1
     fi
 fi
@@ -46,6 +46,8 @@ if command -v awww >/dev/null; then
             WALLPAPER_FILE="$WALLPAPER_DIR/gruvbox/space.png"
         elif [ "$THEME" = "rose-pine" ]; then
             WALLPAPER_FILE="$WALLPAPER_DIR/rose-pine/fractal.jpg"
+        elif [ "$THEME" = "catppuccin-latte" ]; then
+            WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin-latte/shaded-landscape.jpg"
         fi
     fi
 
@@ -106,9 +108,21 @@ fi
 
 # --- 9. Neovim ---
 NVIM_THEME_DIR="$HOME/.config/nvim/lua"
-if [ "$THEME" = "ashen" ] || [ "$THEME" = "catppuccin" ] || [ "$THEME" = "gruvbox" ] || [ "$THEME" = "rose-pine" ]; then
+if [ "$THEME" = "catppuccin" ]; then
+    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+require("catppuccin").setup({ flavour = "mocha", transparent_background = true })
+vim.cmd.colorscheme("catppuccin")
+EOF
+elif [ "$THEME" = "catppuccin-latte" ]; then
+    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+require("catppuccin").setup({ flavour = "latte", transparent_background = true })
+vim.cmd.colorscheme("catppuccin")
+EOF
+elif [ "$THEME" = "ashen" ] || [ "$THEME" = "gruvbox" ] || [ "$THEME" = "rose-pine" ]; then
     printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" > "$NVIM_THEME_DIR/current-theme.lua"
-    
+fi
+
+if [ -f "$NVIM_THEME_DIR/current-theme.lua" ]; then
     (
         for sock in /run/user/$(id -u)/nvim.*; do
             if [ -S "$sock" ]; then
@@ -119,6 +133,54 @@ if [ "$THEME" = "ashen" ] || [ "$THEME" = "catppuccin" ] || [ "$THEME" = "gruvbo
 fi
 
 
+
+# --- 10. GTK Theme ---
+GTK_THEME="Adwaita-dark"
+GTK_COLOR_SCHEME="prefer-dark"
+
+if [ "$THEME" = "catppuccin-latte" ]; then
+    GTK_THEME="Adwaita"
+    GTK_COLOR_SCHEME="prefer-light"
+fi
+
+# Apply GTK settings via gsettings
+# We set multiple keys to ensure compatibility across GTK versions
+gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME"
+gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME"
+
+# Update Zen Browser preferences
+ZEN_PROFILE_DIR="$HOME/.zen/vm8vq4sj.Default (release)"
+if [ -d "$ZEN_PROFILE_DIR" ]; then
+    # 1. Update user.js:
+    #    - Ensure we use system theme settings (2).
+    #    - Enable legacy stylesheets for our fixes.
+    #    - DO NOT set ui.systemUsesDarkTheme (so it defaults to system).
+    cat <<EOF > "$ZEN_PROFILE_DIR/user.js"
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("browser.theme.toolbar-theme", 2);
+user_pref("layout.css.prefers-color-scheme.content-override", 2);
+user_pref("widget.use-xdg-desktop-portal.settings", 1);
+user_pref("devtools.debugger.remote-enabled", true);
+user_pref("devtools.chrome.enabled", true);
+user_pref("devtools.debugger.prompt-connection", false);
+user_pref("marionette.enabled", true);
+user_pref("marionette.port", 2828);
+EOF
+
+    # 2. Attempt to remove the "stuck" ui.systemUsesDarkTheme pref from prefs.js
+    #    This is necessary because if it exists, it overrides the system signal.
+    #    We use sed to delete the line.
+    if [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
+        sed -i '/user_pref("ui.systemUsesDarkTheme"/d' "$ZEN_PROFILE_DIR/prefs.js"
+    fi
+fi
+
+# Some apps also look at this specific key for dark mode
+if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
+    gsettings set org.gnome.desktop.interface gtk-color-scheme "prefer-dark" 2>/dev/null
+else
+    gsettings set org.gnome.desktop.interface gtk-color-scheme "default" 2>/dev/null
+fi
 
 wait
 echo "Done!"

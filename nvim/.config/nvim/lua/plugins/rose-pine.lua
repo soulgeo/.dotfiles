@@ -19,6 +19,10 @@ return {
           italic = true,
           transparency = true,
         },
+        highlight_groups = {
+          NormalFloat = { bg = "#1f1d2e" },
+          FloatBorder = { bg = "none" },
+        },
       })
     end,
   },

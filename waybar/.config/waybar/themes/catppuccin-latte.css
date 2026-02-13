@@ -1,0 +1,37 @@
+@define-color bg #eff1f5;
+@define-color bg2 #e6e9ef;
+@define-color fg #4c4f69;
+@define-color grey #6c6f85;
+@define-color accent #8839ef;
+@define-color accent_dim #7287fd;
+@define-color warning #df8e1d;
+@define-color warning_dim #fe640b;
+@define-color warning_alt #e64553;
+@define-color success #40a02b;
+@define-color info #04a5e5;
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo";
+}
+
+window#waybar {
+    background-color: @bg;
+    color: @fg;
+}
+
+window#waybar #workspaces button {
+    color: @fg;
+}
+
+window#waybar #workspaces button.active {
+    color: @accent;
+}
+
+window#waybar #workspaces {
+    box-shadow: none;
+}
+
+window#waybar #pulseaudio-slider trough,
+window#waybar #backlight-slider trough {
+    background-color: alpha(@fg, 0.2);
+}

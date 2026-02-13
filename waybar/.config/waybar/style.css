@@ -91,8 +91,10 @@ window#waybar {
   /* Workspaces buttons are always rounded */
   padding: 4px 15px 2px 15px;
   background: transparent;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
   border: none;
+  box-shadow: none;
+  text-shadow: none;
   outline: none;
   border-width: 0 0 3px 0;
   border-style: solid;
