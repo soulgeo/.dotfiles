@@ -36,6 +36,7 @@ return {
         ft = { "cs" },
         config = function()
             require("roslyn").setup({
+                filetypes = { "cs" },
                 filewatching = false,
                 broad_search = false,
                 settings = {
@@ -77,6 +78,11 @@ return {
                 flags = {
                     debounce_text_changes = 800,
                 },
+            })
+
+            -- Force roslyn to ONLY attach to C# files, completely ignoring razor/cshtml
+            vim.lsp.config("roslyn", {
+                filetypes = { "cs" },
             })
         end,
     },
