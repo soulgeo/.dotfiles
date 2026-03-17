@@ -12,4 +12,5 @@ export FZF_DEFAULT_OPTS="
         --color=header:#B14242
         --color=border:#a7a7a7
         --color=query:#d5d5d5
-        --color=bg:-1,gutter:-1"
+        --color=bg:-1,gutter:-1
+        --color=bg+:#212121"
