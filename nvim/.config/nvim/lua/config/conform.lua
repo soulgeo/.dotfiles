@@ -3,6 +3,7 @@ local options = {
         lua = { "stylua" },
         python = { "isort", "black" },
         go = { "gofumpt", "golines" },
+        dart = { "dart_format" },
         -- Note: JavaScript, JSON, HTML, etc., are handled by the loop below
     },
 
