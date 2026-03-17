@@ -148,14 +148,14 @@ fi
 gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME"
 gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME"
 
-# Update Zen Browser preferences
-ZEN_PROFILE_DIR="$HOME/.zen/vm8vq4sj.Default (release)"
-if [ -d "$ZEN_PROFILE_DIR" ]; then
-    # 1. Update user.js:
-    #    - Ensure we use system theme settings (2).
-    #    - Enable legacy stylesheets for our fixes.
-    #    - DO NOT set ui.systemUsesDarkTheme (so it defaults to system).
-    cat <<EOF > "$ZEN_PROFILE_DIR/user.js"
+# Update Zen Browser preferences (Apply to ALL profiles)
+for ZEN_PROFILE_DIR in "$HOME/.zen/"*; do
+    if [ -d "$ZEN_PROFILE_DIR" ] && [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
+        # 1. Update user.js:
+        #    - Ensure we use system theme settings (2).
+        #    - Enable legacy stylesheets for our fixes.
+        #    - DO NOT set ui.systemUsesDarkTheme (so it defaults to system).
+        cat <<EOF > "$ZEN_PROFILE_DIR/user.js"
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 user_pref("browser.theme.toolbar-theme", 2);
 user_pref("layout.css.prefers-color-scheme.content-override", 2);
@@ -167,12 +167,33 @@ user_pref("marionette.enabled", true);
 user_pref("marionette.port", 2828);
 EOF
 
-    # 2. Attempt to remove the "stuck" ui.systemUsesDarkTheme pref from prefs.js
-    #    This is necessary because if it exists, it overrides the system signal.
-    #    We use sed to delete the line.
-    if [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
-        sed -i '/user_pref("ui.systemUsesDarkTheme"/d' "$ZEN_PROFILE_DIR/prefs.js"
+        # 2. Attempt to remove the "stuck" ui.systemUsesDarkTheme pref from prefs.js
+        #    This is necessary because if it exists, it overrides the system signal.
+        if [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
+            sed -i '/user_pref("ui.systemUsesDarkTheme"/d' "$ZEN_PROFILE_DIR/prefs.js"
+        fi
+
+        # 3. Create/Update userChrome.css for dynamic transparency
+        mkdir -p "$ZEN_PROFILE_DIR/chrome"
+        cat <<EOF > "$ZEN_PROFILE_DIR/chrome/userChrome.css"
+:root {
+  --mod-sameerasw-zen_transparency_color: light-dark(#eff1f5DD, #121212DD) !important;
+  color-scheme: light dark !important;
+}
+EOF
     fi
+done
+
+# --- Gemini CLI ---
+GEMINI_SETTINGS="$HOME/.gemini/settings.json"
+if [ -f "$GEMINI_SETTINGS" ] && command -v jq >/dev/null; then
+    if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
+        GEMINI_THEME="ANSI"
+    else
+        GEMINI_THEME="ANSI Light"
+    fi
+    # Update the settings.json file safely
+    jq --arg theme "$GEMINI_THEME" '.ui.theme = $theme' "$GEMINI_SETTINGS" > "${GEMINI_SETTINGS}.tmp" && mv "${GEMINI_SETTINGS}.tmp" "$GEMINI_SETTINGS"
 fi
 
 # Some apps also look at this specific key for dark mode
