@@ -1,0 +1,27 @@
+  theme:
+    activeBorderColor:
+      - "#286983" # pine
+      - bold
+    inactiveBorderColor:
+      - "#d7827e" # rose
+    searchingActiveBorderColor:
+      - "#d7827e" # rose
+      - bold
+    optionsTextColor:
+      - "#56949f" # foam
+    selectedLineBgColor:
+      - "#f2e9e1" # highlight low
+    selectedRangeBgColor:
+      - "#f2e9e1" # highlight low
+    cherryPickedCommitFgColor:
+      - "#907aa9" # iris
+    cherryPickedCommitBgColor:
+      - "#56949f" # foam
+    markedBaseCommitFgColor:
+      - "#907aa9" # iris
+    markedBaseCommitBgColor:
+      - "#ea9d34" # gold
+    unstagedChangesColor:
+      - "#d7827e" # rose
+    defaultFgColor:
+      - "#575279" # text

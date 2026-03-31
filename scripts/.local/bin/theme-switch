@@ -6,14 +6,14 @@ if [ -n "$1" ]; then
     THEME=$1
 else
     if command -v wofi >/dev/null; then
-        THEME=$(printf "ashen\ncatppuccin\ngruvbox\nrose-pine\ncatppuccin-latte" | sort | wofi --show dmenu --normal-window -W 250 -H 150 --prompt "Theme Select" --cache-file /dev/null -i)
+        THEME=$(printf "ashen\ncatppuccin\ngruvbox\nrose-pine\ncatppuccin-latte\nrose-pine-dawn" | sort | wofi --show dmenu --normal-window -W 250 -H 250 --prompt "Theme Select" --cache-file /dev/null -i)
         if [ -z "$THEME" ]; then
             echo "No theme selected."
             exit 1
         fi
     else
         echo "Usage: theme-switch <theme_name>"
-        echo "Available themes: ashen, catppuccin, gruvbox, rose-pine, catppuccin-latte"
+        echo "Available themes: ashen, catppuccin, gruvbox, rose-pine, catppuccin-latte, rose-pine-dawn"
         exit 1
     fi
 fi
@@ -48,6 +48,8 @@ if command -v awww >/dev/null; then
             WALLPAPER_FILE="$WALLPAPER_DIR/rose-pine/fractal.jpg"
         elif [ "$THEME" = "catppuccin-latte" ]; then
             WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin-latte/shaded-landscape.jpg"
+        elif [ "$THEME" = "rose-pine-dawn" ]; then
+            WALLPAPER_FILE="$WALLPAPER_DIR/rose-pine-dawn/beige-sky.jpg"
         fi
     fi
 
@@ -102,6 +104,11 @@ if [ -d "$YAZI_DIR" ]; then
         ln -sf "$YAZI_DIR/theme-$THEME.toml" "$YAZI_DIR/theme.toml"
         if [ -d "$YAZI_NVIM_DIR" ]; then
             ln -sf "$YAZI_DIR/theme-$THEME.toml" "$YAZI_NVIM_DIR/theme.toml"
+            # Link flavors directory to ensure custom themes work in nvim-yazi
+            if [ -d "$YAZI_DIR/flavors" ]; then
+                rm -rf "$YAZI_NVIM_DIR/flavors"
+                ln -sf "$YAZI_DIR/flavors" "$YAZI_NVIM_DIR/flavors"
+            fi
         fi
     ) &
 fi
@@ -110,16 +117,44 @@ fi
 NVIM_THEME_DIR="$HOME/.config/nvim/lua"
 if [ "$THEME" = "catppuccin" ]; then
     cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "dark"
 require("catppuccin").setup({ flavour = "mocha", transparent_background = true })
 vim.cmd.colorscheme("catppuccin")
 EOF
 elif [ "$THEME" = "catppuccin-latte" ]; then
     cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "light"
 require("catppuccin").setup({ flavour = "latte", transparent_background = true })
 vim.cmd.colorscheme("catppuccin")
 EOF
+elif [ "$THEME" = "rose-pine-dawn" ]; then
+    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "light"
+require("rose-pine").setup({ 
+    variant = "dawn",
+    highlight_groups = {
+        NormalFloat = { bg = "#fffaf3" },
+        FloatBorder = { bg = "none" },
+    },
+})
+vim.cmd.colorscheme("rose-pine")
+EOF
 elif [ "$THEME" = "ashen" ] || [ "$THEME" = "gruvbox" ] || [ "$THEME" = "rose-pine" ]; then
-    printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" > "$NVIM_THEME_DIR/current-theme.lua"
+    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "dark"
+EOF
+    if [ "$THEME" = "rose-pine" ]; then
+        cat <<EOF >> "$NVIM_THEME_DIR/current-theme.lua"
+require("rose-pine").setup({ 
+    variant = "main",
+    highlight_groups = {
+        NormalFloat = { bg = "#1f1d2e" },
+        FloatBorder = { bg = "none" },
+    },
+})
+EOF
+    fi
+    printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" >> "$NVIM_THEME_DIR/current-theme.lua"
 fi
 
 if [ -f "$NVIM_THEME_DIR/current-theme.lua" ]; then
@@ -132,13 +167,32 @@ if [ -f "$NVIM_THEME_DIR/current-theme.lua" ]; then
     ) &
 fi
 
+# --- 10. SwayNC ---
+SWAYNC_DIR="$HOME/.config/swaync"
+if [ -d "$SWAYNC_DIR" ]; then
+    (
+        # Default to ashen if theme not found for swaync
+        SWAYNC_THEME="ashen"
+        if [ -d "$SWAYNC_DIR/themes/$THEME" ]; then
+            SWAYNC_THEME="$THEME"
+        fi
+        
+        cat <<EOF > "$SWAYNC_DIR/style.css"
+@import "themes/$SWAYNC_THEME/colors.css";
+@import "themes/ashen/notifications.css";
+@import "themes/ashen/central_control.css";
+EOF
+        # Reload swaync
+        swaync-client -rs
+    ) &
+fi
 
 
-# --- 10. GTK Theme ---
+# --- 11. GTK Theme ---
 GTK_THEME="Adwaita-dark"
 GTK_COLOR_SCHEME="prefer-dark"
 
-if [ "$THEME" = "catppuccin-latte" ]; then
+if [ "$THEME" = "catppuccin-latte" ] || [ "$THEME" = "rose-pine-dawn" ]; then
     GTK_THEME="Adwaita"
     GTK_COLOR_SCHEME="prefer-light"
 fi

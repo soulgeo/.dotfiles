@@ -8,6 +8,15 @@ pdf = [
 office = [
     { run = 'libreoffice "$@"', desc = "LibreOffice", orphan = true, for = "unix" }
 ]
+play-audio = [
+    { run = 'amberol "$@"', desc = "Amberol", orphan = true, for = "unix" }
+]
+play-video = [
+    { run = 'mpv "$@"', desc = "MPV", orphan = true, for = "unix" }
+]
+display = [
+    { run = 'imv "$@"', desc = "IMV", orphan = true, for = "unix" }
+]
 
 [open]
 rules = [
@@ -23,6 +32,10 @@ rules = [
     { mime = "application/msword", use = "office" },
     { name = "*.docx", use = "office" },
     { mime = "text/*", use = "edit" },
+    { mime = "audio/*", use = "play-audio" },
+    { name = "*.mp3", use = "play-audio" },
+    { mime = "video/*", use = "play-video"},
+    { mime = "image/*", use = "display"},
     { name = "*", use = "edit" }
 ]
 

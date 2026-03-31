@@ -32,7 +32,7 @@ window#waybar {
   margin: 0;
   /* 5px top/bottom margin, 0px left/right (base for individual control) */
   /* These modules are always rounded */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); */
   min-width: 0;
   border: none;
   /* Transition for background-color and color only */
@@ -86,7 +86,7 @@ window#waybar {
 }
 
 #workspaces button {
-  color: #ffffff;
+  color: @fg;
   border-radius: 0;
   /* Workspaces buttons are always rounded */
   padding: 4px 15px 2px 15px;
