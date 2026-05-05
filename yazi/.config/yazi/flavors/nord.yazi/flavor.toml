@@ -1,0 +1,132 @@
+# Nord Color Palette for Yazi
+[mgr]
+cwd = { fg = "#88C0D0", bold = true }
+
+# Hovered
+hovered = { reversed = true, bold = true }
+preview_hovered = { underline = true }
+
+# Find
+find_keyword = { fg = "#81A1C1", bold = true, italic = true, underline = true }
+find_position = { fg = "#81A1C1", bg = "reset", bold = true, italic = true }
+
+# Marker
+marker_copied = { fg = "#A3BE8C", bg = "#A3BE8C" }
+marker_cut = { fg = "#BF616A", bg = "#BF616A" }
+marker_marked = { fg = "#EBCB8B", bg = "#EBCB8B" }
+marker_selected = { fg = "#D08770", bg = "#D08770" }
+
+# Count
+count_copied = { fg = "#2E3440", bg = "#A3BE8C" }
+count_cut = { fg = "#2E3440", bg = "#BF616A" }
+count_selected = { fg = "#2E3440", bg = "#D08770" }
+
+# Border
+border_symbol = "│"
+border_style = { fg = "#4C566A" }
+
+[tabs]
+active = { fg = "#2E3440", bg = "#D8DEE9", bold = true }
+inactive = { fg = "#D8DEE9", bg = "#3B4252" }
+
+# Separator
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#2E3440", bg = "#D8DEE9", bold = true }
+normal_alt = { fg = "#D8DEE9", bg = "#3B4252" }
+
+# Select mode
+select_main = { fg = "#2E3440", bg = "#BF616A", bold = true }
+select_alt = { fg = "#BF616A", bg = "#3B4252" }
+
+# Unset mode
+unset_main = { fg = "#2E3440", bg = "#EBCB8B", bold = true }
+unset_alt = { fg = "#EBCB8B", bg = "#3B4252" }
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Progress
+progress_label = { fg = "#D8DEE9", bold = true }
+progress_normal = { fg = "#EBCB8B", bg = "#3B4252" }
+progress_error = { fg = "#BF616A", bg = "#3B4252" }
+
+# Permissions
+perm_sep = { fg = "#4C566A", bold = true }
+perm_type = { fg = "#81A1C1" }
+perm_read = { fg = "#A3BE8C", bold = true }
+perm_write = { fg = "#EBCB8B", bold = true }
+perm_exec = { fg = "#BF616A", bold = true }
+
+[pick]
+border = { fg = "#81A1C1" }
+active = { fg = "#88C0D0", bold = true }
+inactive = {}
+
+[input]
+border = { fg = "#81A1C1" }
+title = {}
+value = {}
+selected = { reversed = true }
+
+[cmp]
+border = { fg = "#81A1C1" }
+
+[tasks]
+border = { fg = "#81A1C1" }
+title = {}
+hovered = { fg = "#D8DEE9", underline = true }
+
+[which]
+mask = { bg = "#2E3440" }
+cand = { fg = "#A3BE8C" }
+rest = { fg = "#D8DEE9" }
+desc = { fg = "#88C0D0" }
+separator = "  "
+separator_style = { fg = "#81A1C1" }
+
+[help]
+on = { fg = "#EBCB8B" }
+run = { fg = "#88C0D0" }
+desc = { fg = "#D8DEE9" }
+hovered = { reversed = true, bold = true }
+footer = { fg = "#D8DEE9", bg = "#3B4252" }
+
+[notify]
+title_info = { fg = "#D8DEE9" }
+title_warn = { fg = "#EBCB8B" }
+title_error = { fg = "#BF616A" }
+
+[spot]
+border = { fg = "#81A1C1" }
+title  = {}
+
+# Table
+tbl_cell = { fg = "#D8DEE9", reversed = true }
+tbl_col  = {}
+
+[confirm]
+border     = { fg = "#81A1C1" }
+title      = {}
+list       = {}
+btn_yes    = { reversed = true }
+btn_no     = {}
+btn_labels = [ " [Y]es  ", "  (N)o  " ]
+
+[filetype]
+rules = [
+  # Images
+  { mime = "image/*", fg = "#EBCB8B" },
+  # Media
+  { mime = "{audio,video}/*", fg = "#81A1C1" },
+  # Archives
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#BF616A" },
+  # Documents
+  { mime = "application/{pdf,doc,rtf}", fg = "#A3BE8C" },
+  # Fallback
+  { name = "*", fg = "#D8DEE9" },
+  { name = "*/", fg = "#81A1C1" },
+]

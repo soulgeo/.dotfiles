@@ -1,0 +1,11 @@
+@define-color bg #181818;
+@define-color bg2 #282828;
+@define-color fg #f4f4f1;
+@define-color grey #95a99f;
+@define-color accent_dim #cc8c3c;
+@define-color accent #ffdd33;
+@define-color warning #ffdd33;
+@define-color warning_dim #cc8c3c;
+@define-color warning_alt #73c936;
+@define-color success #73c936;
+@define-color info #96a6c8;

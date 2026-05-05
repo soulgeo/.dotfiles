@@ -6,7 +6,7 @@ FZF_THEME_DIR="$HOME/.config/fzf"
 if [ -z "$1" ]; then
     echo "Usage: alacritty-theme-switch <theme_name>"
     echo "Available themes:"
-    ls "$THEME_DIR"/*.toml | grep -E "ashen|catppuccin" | xargs -n1 basename | sed 's/.toml//'
+    ls "$THEME_DIR"/*.toml | grep -v "alacritty.toml" | grep -v "base.toml" | grep -v "theme.toml" | xargs -n1 basename | sed 's/.toml//'
     exit 1
 fi
 

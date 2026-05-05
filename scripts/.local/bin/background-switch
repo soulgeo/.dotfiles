@@ -1,49 +1,114 @@
 #!/usr/bin/env bash
 
-# Detect current theme from Waybar config symlink
-CURRENT_THEME=$(readlink "$HOME/.config/waybar/colors.css" | xargs basename | sed 's/\.css//')
-WALL_DIR="$HOME/wallpaper/$CURRENT_THEME"
+# background-switch: Cycles through or picks wallpapers for the current theme
+# Usage: 
+#   background-switch [next|prev]  - Cycle through wallpapers
+#   background-switch              - Show menu to pick a wallpaper
 
-if [ ! -d "$WALL_DIR" ]; then
-    echo "Error: Wallpaper directory for theme '$CURRENT_THEME' not found at $WALL_DIR"
+export PATH="$HOME/.local/bin:$PATH"
+WALLPAPER_DIR="$HOME/wallpaper"
+CACHE_DIR="$HOME/.cache/wallpaper_preference"
+mkdir -p "$CACHE_DIR"
+
+# 1. Determine current theme
+if [ -L "$HOME/.config/yazi/theme.toml" ]; then
+    CURRENT_THEME_FILE=$(readlink "$HOME/.config/yazi/theme.toml")
+    THEME=$(basename "$CURRENT_THEME_FILE" | sed 's/theme-//;s/.toml//')
+else
+    THEME="ashen"
+fi
+
+THEME_WALLPAPER_DIR="$WALLPAPER_DIR/$THEME"
+
+if [ ! -d "$THEME_WALLPAPER_DIR" ]; then
+    echo "Error: Wallpaper directory for theme '$THEME' not found."
     exit 1
 fi
 
-if [ -n "$1" ]; then
-    SELECTED=$1
-else
+# 2. List available wallpapers
+mapfile -t WALLPAPERS < <(find "$THEME_WALLPAPER_DIR" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | sort)
+
+if [ ${#WALLPAPERS[@]} -eq 0 ]; then
+    echo "No wallpapers found in $THEME_WALLPAPER_DIR"
+    exit 1
+fi
+
+# 3. Handle Menu vs Cycling
+PREF_FILE="$CACHE_DIR/$THEME"
+DIRECTION=$1
+NEW_WP=""
+ANGLE=30
+
+if [ -z "$DIRECTION" ]; then
+    # SHOW MENU
     if command -v wofi >/dev/null; then
-        # List files and strip extensions for display
-        CHOICE=$(ls "$WALL_DIR" | sed 's/\.[^.]*$//' | wofi --show dmenu --normal-window -W 400 -H 300 --prompt "Select Wallpaper ($CURRENT_THEME)" --cache-file /dev/null -i)
+        # Create display names by removing extensions
+        DISPLAY_NAMES=$(for wp in "${WALLPAPERS[@]}"; do basename "$wp" | sed 's/\.[^.]*$//'; done)
+        CHOICE=$(echo "$DISPLAY_NAMES" | wofi --show dmenu --normal-window -W 300 -H 300 --prompt "Select Wallpaper ($THEME)" --cache-file /dev/null -i)
         
         if [ -z "$CHOICE" ]; then
             echo "No wallpaper selected."
-            exit 1
+            exit 0
         fi
         
-        # Find the actual file that matches the choice
-        SELECTED=$(ls "$WALL_DIR" | grep -m 1 "^${CHOICE}\.")
-        
-        if [ -z "$SELECTED" ]; then
-            echo "Error: Could not find actual file for '$CHOICE'"
-            exit 1
-        fi
+        # Match choice back to the full filename with extension
+        for wp in "${WALLPAPERS[@]}"; do
+            base_no_ext=$(basename "$wp" | sed 's/\.[^.]*$//')
+            if [ "$base_no_ext" = "$CHOICE" ]; then
+                NEW_WP="$wp"
+                break
+            fi
+        done
     else
-        echo "Error: wofi not found and no argument provided."
+        echo "Wofi not found. Please provide 'next' or 'prev' argument."
         exit 1
     fi
+else
+    # CYCLE LOGIC
+    CURRENT_WP=""
+    if [ -f "$PREF_FILE" ]; then
+        PREF_NAME=$(cat "$PREF_FILE")
+        CURRENT_WP="$THEME_WALLPAPER_DIR/$PREF_NAME"
+    fi
+
+    INDEX=-1
+    for i in "${!WALLPAPERS[@]}"; do
+       if [[ "${WALLPAPERS[$i]}" == "$CURRENT_WP" ]]; then
+           INDEX=$i
+           break
+       fi
+    done
+
+    if [ "$DIRECTION" = "prev" ]; then
+        ANGLE=210
+        if [ $INDEX -le 0 ]; then
+            NEW_INDEX=$((${#WALLPAPERS[@]} - 1))
+        else
+            NEW_INDEX=$((INDEX - 1))
+        fi
+    else
+        if [ $INDEX -ge $((${#WALLPAPERS[@]} - 1)) ]; then
+            NEW_INDEX=0
+        else
+            NEW_INDEX=$((INDEX + 1))
+        fi
+    fi
+    NEW_WP="${WALLPAPERS[$NEW_INDEX]}"
 fi
 
-TARGET="$WALL_DIR/$SELECTED"
+# 4. Apply and Cache
+if [ -f "$NEW_WP" ]; then
+    NEW_WP_NAME=$(basename "$NEW_WP")
+    echo "$NEW_WP_NAME" > "$PREF_FILE"
+    echo "Switching to $THEME wallpaper: $NEW_WP_NAME..."
 
-if [ -f "$TARGET" ]; then
-    echo "Setting wallpaper: $TARGET"
-    awww img "$TARGET" --transition-type wipe --transition-angle 30 --transition-fps 144 --transition-duration 1.5
-    
-    # Save preference
-    mkdir -p "$HOME/.cache/wallpaper_preference"
-    basename "$TARGET" > "$HOME/.cache/wallpaper_preference/$CURRENT_THEME"
+    if command -v awww >/dev/null; then
+        awww img "$NEW_WP" --transition-type wipe --transition-angle $ANGLE --transition-fps 144 --transition-duration 1.5
+    else
+        echo "Error: awww command not found."
+        exit 1
+    fi
 else
-    echo "Error: File not found: $TARGET"
+    echo "Error: Wallpaper file not found: $NEW_WP"
     exit 1
 fi

@@ -6,14 +6,14 @@ if [ -n "$1" ]; then
     THEME=$1
 else
     if command -v wofi >/dev/null; then
-        THEME=$(printf "ashen\ncatppuccin\ngruvbox\nrose-pine\ncatppuccin-latte\nrose-pine-dawn" | sort | wofi --show dmenu --normal-window -W 250 -H 250 --prompt "Theme Select" --cache-file /dev/null -i)
+        THEME=$(printf "ashen\ncatppuccin\ngruvbox\ngruber-darker\nnord\nrose-pine\ncatppuccin-latte\nrose-pine-dawn" | sort | wofi --show dmenu --normal-window -W 250 -H 250 --prompt "Theme Select" --cache-file /dev/null -i)
         if [ -z "$THEME" ]; then
             echo "No theme selected."
             exit 1
         fi
     else
         echo "Usage: theme-switch <theme_name>"
-        echo "Available themes: ashen, catppuccin, gruvbox, rose-pine, catppuccin-latte, rose-pine-dawn"
+        echo "Available themes: ashen, catppuccin, gruvbox, gruber-darker, nord, rose-pine, catppuccin-latte, rose-pine-dawn"
         exit 1
     fi
 fi
@@ -44,6 +44,10 @@ if command -v awww >/dev/null; then
             WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin/street.jpg"
         elif [ "$THEME" = "gruvbox" ]; then
             WALLPAPER_FILE="$WALLPAPER_DIR/gruvbox/space.png"
+        elif [ "$THEME" = "nord" ]; then
+            WALLPAPER_FILE="$WALLPAPER_DIR/nord/earthset.jpg"
+        elif [ "$THEME" = "gruber-darker" ]; then
+            WALLPAPER_FILE="$WALLPAPER_DIR/gruber-darker/grid.jpg"
         elif [ "$THEME" = "rose-pine" ]; then
             WALLPAPER_FILE="$WALLPAPER_DIR/rose-pine/fractal.jpg"
         elif [ "$THEME" = "catppuccin-latte" ]; then
@@ -133,11 +137,21 @@ vim.opt.background = "light"
 require("rose-pine").setup({ 
     variant = "dawn",
     highlight_groups = {
-        NormalFloat = { bg = "#fffaf3" },
+        NormalFloat = { bg = "none" },
         FloatBorder = { bg = "none" },
     },
 })
 vim.cmd.colorscheme("rose-pine")
+EOF
+elif [ "$THEME" = "nord" ]; then
+    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "dark"
+vim.cmd.colorscheme("nord")
+EOF
+elif [ "$THEME" = "gruber-darker" ]; then
+    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "dark"
+vim.cmd.colorscheme("gruber-darker")
 EOF
 elif [ "$THEME" = "ashen" ] || [ "$THEME" = "gruvbox" ] || [ "$THEME" = "rose-pine" ]; then
     cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
@@ -148,7 +162,7 @@ EOF
 require("rose-pine").setup({ 
     variant = "main",
     highlight_groups = {
-        NormalFloat = { bg = "#1f1d2e" },
+        NormalFloat = { bg = "none" },
         FloatBorder = { bg = "none" },
     },
 })

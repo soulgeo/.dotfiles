@@ -1,0 +1,29 @@
+# Gruber Darker Color Palette for Alacritty
+
+[colors.primary]
+background = '#181818'
+foreground = '#f4f4f1'
+
+[colors.cursor]
+text = '#181818'
+cursor = '#f4f4f1'
+
+[colors.normal]
+black = '#282828'
+red = '#f43841'
+green = '#73c936'
+yellow = '#ffdd33'
+blue = '#96a6c8'
+magenta = '#9e95c7'
+cyan = '#1fad83'
+white = '#f4f4f1'
+
+[colors.bright]
+black = '#95a99f'
+red = '#f43841'
+green = '#73c936'
+yellow = '#ffdd33'
+blue = '#96a6c8'
+magenta = '#9e95c7'
+cyan = '#1fad83'
+white = '#f4f4f1'

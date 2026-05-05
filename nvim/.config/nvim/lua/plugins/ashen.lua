@@ -9,6 +9,8 @@ return {
         transparent = true,
         hl = {
             merge_override = {
+                Error = { "red_flame", nil },
+                ErrorMsg = { "red_flame", nil },
                 ["@tag"] = { "orange_glow", nil }, -- Default: All tags Orange
                 ["@tag.builtin"] = { "orange_glow", nil }, -- Ensure builtins are Orange
                 NormalFloat = { "g_3", "g_11" },

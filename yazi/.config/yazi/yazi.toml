@@ -1,26 +1,34 @@
 [opener]
 edit = [
-    { run = 'nvim "$@"', block = true, for = "unix" }
+    { run = '/usr/bin/nvim "$@"', desc = "Neovim", block = true }
 ]
 pdf = [
-    { run = 'evince "$@"', desc = "Evince", orphan = true, for = "unix" }
+    { run = 'evince "$@"', desc = "Evince", orphan = true }
 ]
 office = [
-    { run = 'libreoffice "$@"', desc = "LibreOffice", orphan = true, for = "unix" }
+    { run = 'libreoffice "$@"', desc = "LibreOffice", orphan = true }
 ]
 play-audio = [
-    { run = 'amberol "$@"', desc = "Amberol", orphan = true, for = "unix" }
+    { run = 'amberol "$@"', desc = "Amberol", orphan = true }
 ]
 play-video = [
-    { run = 'mpv "$@"', desc = "MPV", orphan = true, for = "unix" }
+    { run = 'mpv "$@"', desc = "MPV", orphan = true }
 ]
 display = [
-    { run = 'imv "$@"', desc = "IMV", orphan = true, for = "unix" }
+    { run = 'imv "$@"', desc = "IMV", orphan = true }
 ]
 
 [open]
 rules = [
+    { name = "*.js", use = "edit" },
+    { name = "*.jsx", use = "edit" },
+    { name = "*.ts", use = "edit" },
+    { name = "*.tsx", use = "edit" },
+    { mime = "text/javascript", use = "edit" },
+    { mime = "application/javascript", use = "edit" },
+    { mime = "text/typescript", use = "edit" },
     { mime = "inode/x-empty", use = "edit" },
+    { mime = "text/*", use = "edit"},
     { name = "*.json", use = "edit" },
     { name = "*.md", use = "edit" },
     { mime = "application/json", use = "edit" },
@@ -31,7 +39,6 @@ rules = [
     { mime = "application/ms-*", use = "office" },
     { mime = "application/msword", use = "office" },
     { name = "*.docx", use = "office" },
-    { mime = "text/*", use = "edit" },
     { mime = "audio/*", use = "play-audio" },
     { name = "*.mp3", use = "play-audio" },
     { mime = "video/*", use = "play-video"},

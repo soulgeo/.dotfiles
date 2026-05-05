@@ -1,0 +1,40 @@
+window {
+  font-family: "JetBrainsMono Nerd Font Propo";
+  font-size: 14px;
+}
+
+#outer-box {
+  background-color: #2E3440;
+  padding: 10px;
+}
+
+#input {
+  color: #D8DEE9;
+  background-color: #2E3440;
+  border-width: 0;
+  border-radius: 0;
+  margin-bottom: 10px;
+}
+
+#entry {
+  color: #D8DEE9;
+  padding: 5px;
+}
+
+#entry:selected,
+#entry:selected label {
+  background-color: #3B4252;
+  color: #88C0D0;
+}
+
+#entry:selected {
+  border-style: solid;
+  border-width: 2px;
+  border-color: #88C0D0;
+  border-radius: 0;
+}
+
+#entry image {
+  margin-right: 8px;
+  background-color: transparent;
+}

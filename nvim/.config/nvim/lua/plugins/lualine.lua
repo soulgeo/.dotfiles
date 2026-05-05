@@ -3,7 +3,8 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
         local function get_theme()
-            if vim.g.colors_name == "ashen" then
+            local theme_name = vim.g.colors_name
+            if theme_name == "ashen" then
                 local custom = require("lualine.themes.horizon")
 
                 custom.normal.a.bg = "#B4B4B4"
@@ -27,7 +28,7 @@ return {
                 custom.replace.c.bg = "none"
                 custom.inactive.c.bg = "none"
                 return custom
-            elseif vim.g.colors_name == "gruvbox" then
+            elseif theme_name == "gruvbox" then
                 local custom = require("lualine.themes.gruvbox")
                 custom.normal.c.bg = "none"
                 custom.insert.c.bg = "none"
@@ -36,7 +37,7 @@ return {
                 custom.replace.c.bg = "none"
                 custom.inactive.c.bg = "none"
                 return custom
-            elseif vim.g.colors_name == "catppuccin" then
+            elseif theme_name == "catppuccin" then
                 local custom = require("lualine.themes.catppuccin")
                 custom.normal.c.bg = "none"
                 custom.insert.c.bg = "none"
@@ -44,6 +45,59 @@ return {
                 custom.command.c.bg = "none"
                 custom.replace.c.bg = "none"
                 custom.inactive.c.bg = "none"
+                return custom
+            elseif theme_name == "nord" then
+                local ok, custom = pcall(require, "lualine.themes.nord")
+                if ok then
+                    -- Built-in nord theme uses a simpler structure for non-normal modes
+                    -- but we can safely override sections if they exist
+                    local sections = { "normal", "insert", "visual", "replace", "command", "inactive" }
+                    for _, section in ipairs(sections) do
+                        if custom[section] and custom[section].c then
+                            custom[section].c.bg = "none"
+                        end
+                    end
+                    -- For Nord specifically, it might need command defined if not present
+                    if not custom.command and custom.normal then
+                        custom.command = vim.deepcopy(custom.normal)
+                        custom.command.c.bg = "none"
+                    end
+                    return custom
+                end
+                return "nord"
+            elseif theme_name == "gruber-darker" then
+                local custom = {
+                    normal = {
+                        a = { fg = "#181818", bg = "#ffdd33", gui = "bold" },
+                        b = { fg = "#f4f4f1", bg = "#282828" },
+                        c = { fg = "#f4f4f1", bg = "none" },
+                    },
+                    insert = {
+                        a = { fg = "#181818", bg = "#73c936", gui = "bold" },
+                        b = { fg = "#f4f4f1", bg = "#282828" },
+                        c = { fg = "#f4f4f1", bg = "none" },
+                    },
+                    visual = {
+                        a = { fg = "#181818", bg = "#9e95c7", gui = "bold" },
+                        b = { fg = "#f4f4f1", bg = "#282828" },
+                        c = { fg = "#f4f4f1", bg = "none" },
+                    },
+                    replace = {
+                        a = { fg = "#181818", bg = "#f43841", gui = "bold" },
+                        b = { fg = "#f4f4f1", bg = "#282828" },
+                        c = { fg = "#f4f4f1", bg = "none" },
+                    },
+                    command = {
+                        a = { fg = "#181818", bg = "#cc8c3c", gui = "bold" },
+                        b = { fg = "#f4f4f1", bg = "#282828" },
+                        c = { fg = "#f4f4f1", bg = "none" },
+                    },
+                    inactive = {
+                        a = { fg = "#95a99f", bg = "#181818", gui = "bold" },
+                        b = { fg = "#95a99f", bg = "#181818" },
+                        c = { fg = "#95a99f", bg = "none" },
+                    },
+                }
                 return custom
             else
                 return "auto"
