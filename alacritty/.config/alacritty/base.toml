@@ -2,7 +2,7 @@
 import = ["~/.config/alacritty/ashen.toml"]
 
 [font]
-normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+normal = { family = "Jetbrains Mono Nerd Font", style = "Regular" }
 
 [cursor]
 style = { shape = "Underline" }
