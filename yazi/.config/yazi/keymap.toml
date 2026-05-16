@@ -1,9 +1,14 @@
-[[manager.prepend_keymap]]
+[[mgr.prepend_keymap]]
 on   = [ "g", "s" ]
 run  = "cd /mnt/Storage/"
 desc = "Go to Storage"
 
-[[manager.prepend_keymap]]
+[[mgr.prepend_keymap]]
 on   = [ "g", "u" ]
 run  = "cd /mnt/Storage/UNIPI/"
 desc = "Go to UNIPI"
+
+[[mgr.prepend_keymap]]
+on   = [ "C" ]
+run  = "plugin ouch"
+desc = "Compress with ouch"

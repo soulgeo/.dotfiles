@@ -17,6 +17,9 @@ play-video = [
 display = [
     { run = 'imv "$@"', desc = "IMV", orphan = true }
 ]
+extract = [
+    { run = 'unzip "$@"', desc = "Extract here", orphan = true }
+]
 
 [open]
 rules = [
@@ -43,7 +46,12 @@ rules = [
     { name = "*.mp3", use = "play-audio" },
     { mime = "video/*", use = "play-video"},
     { mime = "image/*", use = "display"},
-    { name = "*", use = "edit" }
+    { name = "*", use = "edit" },
+    { mime = "application/zip", use = "extract" },
+	{ mime = "application/x-tar", use = "extract" },
+	{ mime = "application/x-bzip2", use = "extract" },
+	{ mime = "application/x-7z-compressed", use = "extract" },
+	{ mime = "application/x-rar", use = "extract" },
 ]
 
 [plugin]
