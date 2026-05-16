@@ -7,7 +7,8 @@ local default_servers = {
     "ts_ls",
     "eslint",
     "tailwindcss",
-    "bashls"
+    "bashls",
+    "clangd"
 }
 
 -- lsps with default config

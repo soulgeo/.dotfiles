@@ -34,3 +34,4 @@ yazi/.config/yazi-nvim/theme.toml
 yazi/.config/yazi/theme.toml
 fzf/.config/fzf/current.sh
 waybar/.config/waybar/colors.css
+/webapps/.local/share/applications/Magic The Gathering Arena.desktop
