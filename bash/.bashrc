@@ -12,6 +12,7 @@ alias grep='grep --color=auto'
 alias vim='nvim'
 alias lg='lazygit'
 alias ld='lazydocker'
+alias f='files'
 
 alias tmnew='tmuxifier new-session'
 alias tmedit='tmuxifier edit-session'
