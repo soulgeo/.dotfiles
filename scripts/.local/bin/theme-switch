@@ -2,18 +2,35 @@
 
 export PATH="$HOME/.local/bin:$PATH"
 
+declare -A theme_types
+
+theme_types=(
+    ["ashen"]="dark"
+    ["catppuccin"]="dark"
+    ["catppuccin-latte"]="light"
+    ["gruber-darker"]="dark"
+    ["gruvbox"]="dark"
+    ["nord"]="dark"
+    ["rose-pine"]="dark"
+    ["rose-pine-dawn"]="light"
+)
+
 if [ -n "$1" ]; then
     THEME=$1
 else
     if command -v wofi >/dev/null; then
-        THEME=$(printf "ashen\ncatppuccin\ngruvbox\ngruber-darker\nnord\nrose-pine\ncatppuccin-latte\nrose-pine-dawn" | sort | wofi --show dmenu --normal-window -W 250 -H 250 --prompt "Theme Select" --cache-file /dev/null -i)
+        theme_string=""
+        for theme in "${!theme_types[@]}"; do
+            theme_string+="${theme}\n"
+        done
+        THEME=$(printf "${theme_string}" | sort | wofi --show dmenu --normal-window -W 250 -H 300 --prompt "Theme Select" --cache-file /dev/null -i)
         if [ -z "$THEME" ]; then
             echo "No theme selected."
             exit 1
         fi
     else
         echo "Usage: theme-switch <theme_name>"
-        echo "Available themes: ashen, catppuccin, gruvbox, gruber-darker, nord, rose-pine, catppuccin-latte, rose-pine-dawn"
+        echo "Available themes: ${THEMES}"
         exit 1
     fi
 fi
@@ -119,57 +136,13 @@ fi
 
 # --- 9. Neovim ---
 NVIM_THEME_DIR="$HOME/.config/nvim/lua"
-if [ "$THEME" = "catppuccin" ]; then
-    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "dark"
-require("catppuccin").setup({ flavour = "mocha", transparent_background = true })
-vim.cmd.colorscheme("catppuccin")
+cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
+vim.opt.background = "${theme_types["$THEME"]}"
+$( [[ "$THEME" == *"catppuccin"* ]] && echo "require(\"catppuccin\").setup({ transparent_background = true })" )
+$( [ "$THEME" = "rose-pine" ] && echo "require(\"rose-pine\").setup({ variant = \"main\" })" )
+$( [ "$THEME" = "rose-pine-dawn" ] && echo "require(\"rose-pine\").setup({ variant = \"dawn\" })" )
+vim.cmd.colorscheme("${THEME}")
 EOF
-elif [ "$THEME" = "catppuccin-latte" ]; then
-    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "light"
-require("catppuccin").setup({ flavour = "latte", transparent_background = true })
-vim.cmd.colorscheme("catppuccin")
-EOF
-elif [ "$THEME" = "rose-pine-dawn" ]; then
-    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "light"
-require("rose-pine").setup({ 
-    variant = "dawn",
-    highlight_groups = {
-        NormalFloat = { bg = "none" },
-        FloatBorder = { bg = "none" },
-    },
-})
-vim.cmd.colorscheme("rose-pine")
-EOF
-elif [ "$THEME" = "nord" ]; then
-    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "dark"
-vim.cmd.colorscheme("nord")
-EOF
-elif [ "$THEME" = "gruber-darker" ]; then
-    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "dark"
-vim.cmd.colorscheme("gruber-darker")
-EOF
-elif [ "$THEME" = "ashen" ] || [ "$THEME" = "gruvbox" ] || [ "$THEME" = "rose-pine" ]; then
-    cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "dark"
-EOF
-    if [ "$THEME" = "rose-pine" ]; then
-        cat <<EOF >> "$NVIM_THEME_DIR/current-theme.lua"
-require("rose-pine").setup({ 
-    variant = "main",
-    highlight_groups = {
-        NormalFloat = { bg = "none" },
-        FloatBorder = { bg = "none" },
-    },
-})
-EOF
-    fi
-    printf "vim.cmd.colorscheme(\"%s\")\n" "$THEME" >> "$NVIM_THEME_DIR/current-theme.lua"
-fi
 
 if [ -f "$NVIM_THEME_DIR/current-theme.lua" ]; then
     (
@@ -206,7 +179,7 @@ fi
 GTK_THEME="Adwaita-dark"
 GTK_COLOR_SCHEME="prefer-dark"
 
-if [ "$THEME" = "catppuccin-latte" ] || [ "$THEME" = "rose-pine-dawn" ]; then
+if [[ "${theme_types[$THEME]}" == "light" ]]; then
     GTK_THEME="Adwaita"
     GTK_COLOR_SCHEME="prefer-light"
 fi
@@ -217,40 +190,40 @@ gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME"
 gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME"
 
 # Update Zen Browser preferences (Apply to ALL profiles)
-for ZEN_PROFILE_DIR in "$HOME/.zen/"*; do
-    if [ -d "$ZEN_PROFILE_DIR" ] && [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
-        # 1. Update user.js:
-        #    - Ensure we use system theme settings (2).
-        #    - Enable legacy stylesheets for our fixes.
-        #    - DO NOT set ui.systemUsesDarkTheme (so it defaults to system).
-        cat <<EOF > "$ZEN_PROFILE_DIR/user.js"
-user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
-user_pref("browser.theme.toolbar-theme", 2);
-user_pref("layout.css.prefers-color-scheme.content-override", 2);
-user_pref("widget.use-xdg-desktop-portal.settings", 1);
-user_pref("devtools.debugger.remote-enabled", true);
-user_pref("devtools.chrome.enabled", true);
-user_pref("devtools.debugger.prompt-connection", false);
-user_pref("marionette.enabled", true);
-user_pref("marionette.port", 2828);
-EOF
-
-        # 2. Attempt to remove the "stuck" ui.systemUsesDarkTheme pref from prefs.js
-        #    This is necessary because if it exists, it overrides the system signal.
-        if [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
-            sed -i '/user_pref("ui.systemUsesDarkTheme"/d' "$ZEN_PROFILE_DIR/prefs.js"
-        fi
-
-        # 3. Create/Update userChrome.css for dynamic transparency
-        mkdir -p "$ZEN_PROFILE_DIR/chrome"
-        cat <<EOF > "$ZEN_PROFILE_DIR/chrome/userChrome.css"
-:root {
-  --mod-sameerasw-zen_transparency_color: light-dark(#eff1f5DD, #121212DD) !important;
-  color-scheme: light dark !important;
-}
-EOF
-    fi
-done
+# for ZEN_PROFILE_DIR in "$HOME/.zen/"*; do
+#     if [ -d "$ZEN_PROFILE_DIR" ] && [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
+#         # 1. Update user.js:
+#         #    - Ensure we use system theme settings (2).
+#         #    - Enable legacy stylesheets for our fixes.
+#         #    - DO NOT set ui.systemUsesDarkTheme (so it defaults to system).
+#         cat <<EOF > "$ZEN_PROFILE_DIR/user.js"
+# user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+# user_pref("browser.theme.toolbar-theme", 2);
+# user_pref("layout.css.prefers-color-scheme.content-override", 2);
+# user_pref("widget.use-xdg-desktop-portal.settings", 1);
+# user_pref("devtools.debugger.remote-enabled", true);
+# user_pref("devtools.chrome.enabled", true);
+# user_pref("devtools.debugger.prompt-connection", false);
+# user_pref("marionette.enabled", true);
+# user_pref("marionette.port", 2828);
+# EOF
+#
+#         # 2. Attempt to remove the "stuck" ui.systemUsesDarkTheme pref from prefs.js
+#         #    This is necessary because if it exists, it overrides the system signal.
+#         if [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
+#             sed -i '/user_pref("ui.systemUsesDarkTheme"/d' "$ZEN_PROFILE_DIR/prefs.js"
+#         fi
+#
+#         # 3. Create/Update userChrome.css for dynamic transparency
+#         mkdir -p "$ZEN_PROFILE_DIR/chrome"
+#         cat <<EOF > "$ZEN_PROFILE_DIR/chrome/userChrome.css"
+# :root {
+#   --mod-sameerasw-zen_transparency_color: light-dark(#eff1f5DD, #121212DD) !important;
+#   color-scheme: light dark !important;
+# }
+# EOF
+#     fi
+# done
 
 # --- Gemini CLI ---
 GEMINI_SETTINGS="$HOME/.gemini/settings.json"
@@ -270,6 +243,44 @@ if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
 else
     gsettings set org.gnome.desktop.interface gtk-color-scheme "default" 2>/dev/null
 fi
+
+
+# --- Bat ---
+BAT_DIR="$HOME/.config/bat"
+if [ "$THEME" = "ashen" ]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="base16"
+EOF
+elif ["$THEME" = "catppuccin"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="Catppuccin Mocha"
+EOF
+elif ["$THEME" = "catppuccin-latte"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="Catppuccin Latte"
+EOF
+elif ["$THEME" = "grubber-darker"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="ansi"
+EOF
+elif ["$THEME" = "gruvbox"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="gruvbox-dark"
+EOF
+elif ["$THEME" = "nord"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="Nord"
+EOF
+elif ["$THEME" = "rose-pine"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="rose-pine"
+EOF
+elif ["$THEME" = "rose-pine-dawn"]; then
+    cat <<EOF > "$BAT_DIR/config"
+--theme="rose-pine-dawn"
+EOF
+fi
+
 
 wait
 echo "Done!"
