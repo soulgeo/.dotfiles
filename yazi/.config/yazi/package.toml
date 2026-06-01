@@ -10,5 +10,5 @@ hash = "f5afc904d5106ee368c8aa2ded43bd74"
 
 [[flavor.deps]]
 use = "ficd0/ashen:ashen"
-rev = "28ec623"
-hash = "f9aed559dc6820dbc7253253be1bb6d2"
+rev = "2da901f"
+hash = "ba991622420e9e408b77f73c5815d066"
