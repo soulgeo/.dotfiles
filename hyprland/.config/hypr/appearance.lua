@@ -168,7 +168,7 @@ hl.config({
     },
     -- https://wiki.hypr.land/Configuring/Variables/#animations
     animations = {
-        enabled = "yes, please :)",
+        enabled = true,
         -- Default animations, see https://wiki.hypr.land/Configuring/Animations/ for more
     },
     -- See https://wiki.hypr.land/Configuring/Dwindle-Layout/ for more
