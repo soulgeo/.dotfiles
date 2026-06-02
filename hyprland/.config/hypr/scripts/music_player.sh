@@ -8,7 +8,7 @@ TERMINAL="alacritty"
 # Check if the terminal window with class "music_player" is running
 if hyprctl clients | grep -q "class: $WINDOW_CLASS"; then
     # Window exists, so navigate/toggle the special workspace
-    hyprctl dispatch togglespecialworkspace music
+    hyprctl dispatch 'hl.dsp.workspace.toggle_special("music")'
 else
     # Window does not exist, ensure tmux session exists and launch terminal
     if ! tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
@@ -47,9 +47,4 @@ else
         fi
         sleep 0.1
     done
-    
-    # Show the special workspace
-    hyprctl dispatch togglespecialworkspace music
-    # Force focus on the music player window, like before
-    hyprctl dispatch focuswindow class:$WINDOW_CLASS
 fi
