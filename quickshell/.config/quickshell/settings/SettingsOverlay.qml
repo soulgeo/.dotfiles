@@ -11,9 +11,12 @@ BaseOverlay {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 20
-        spacing: 16
+        spacing: 24
 
-        // Volume Section
+        BrightnessSection {
+            Layout.fillWidth: true
+        }
+
         VolumeSection {
             Layout.fillWidth: true
         }

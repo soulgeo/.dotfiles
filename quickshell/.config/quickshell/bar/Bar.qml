@@ -5,6 +5,10 @@ import Quickshell.Io
 PanelWindow {
     id: root
 
+    property bool launcherOpen: false
+    property bool settingsOpen: false
+    property bool powerMenuOpen: false
+
     signal settingsClicked()
     signal powerClicked()
     signal launcherClicked()
@@ -48,6 +52,31 @@ PanelWindow {
                 color: "#DF6464"
             }
 
+            Rectangle {
+                id: launcherOpenIndicator
+                anchors.horizontalCenter: parent.horizontalCenter
+                opacity: root.launcherOpen ? 1.0 : 0.0
+                y: logoContainer.height + 1
+                width: root.launcherOpen ? 8 : 0
+                height: 3
+                radius: height / 2
+                color: "#DF6464"
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 150
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 150
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
@@ -83,11 +112,36 @@ PanelWindow {
                 color: "transparent"
 
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.centerIn: parent
                     color: "#EEEEEE"
                     text: ""
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 18
+                }
+
+                Rectangle {
+                    id: settingsOpenIndicator
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    opacity: root.settingsOpen ? 1.0 : 0.0
+                    y: settingsContainer.height + 1
+                    width: root.settingsOpen ? 8 : 0
+                    height: 3
+                    radius: height / 2
+                    color: "#EEEEEE"
+
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                 }
 
                 MouseArea {
@@ -105,11 +159,36 @@ PanelWindow {
                 color: "transparent"
 
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.centerIn: parent
                     color: "#DF6464"
                     text: "󰐥"
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 18
+                }
+
+                Rectangle {
+                    id: powerMenuOpenIndicator
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    opacity: root.powerMenuOpen ? 1.0 : 0.0
+                    y: powerContainer.height + 1
+                    width: root.powerMenuOpen ? 8 : 0
+                    height: 3
+                    radius: height / 2
+                    color: "#DF6464"
+
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                 }
 
                 MouseArea {

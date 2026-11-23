@@ -39,6 +39,9 @@ Scope {
     }
 
     Bar {
+        launcherOpen: root.activeOverlay === "launcher"
+        settingsOpen: root.activeOverlay === "settings"
+        powerMenuOpen: root.activeOverlay === "power"
         onLauncherClicked: root.toggleOverlay("launcher")
         onSettingsClicked: root.toggleOverlay("settings")
         onPowerClicked: root.toggleOverlay("power")

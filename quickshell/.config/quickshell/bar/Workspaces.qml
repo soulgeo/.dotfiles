@@ -94,7 +94,6 @@ Item {
             id: wsRepeater
             model: 5
 
-            // Replace these strings with your actual Nerd Font glyphs (e.g. from nerdfonts.com)
             readonly property var wsIcons: ["", "", "", "", ""]
 
             Rectangle {
