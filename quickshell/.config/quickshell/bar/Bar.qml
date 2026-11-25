@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../theme"
 
 PanelWindow {
     id: root
@@ -26,7 +27,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width
         height: parent.height
-        color: "#121212"
+        color: Theme.bg
 
         MouseArea {
             anchors.fill: parent
@@ -49,7 +50,7 @@ PanelWindow {
                 text: ""
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 18
-                color: "#DF6464"
+                color: Theme.accent
             }
 
             Rectangle {
@@ -60,7 +61,7 @@ PanelWindow {
                 width: root.launcherOpen ? 8 : 0
                 height: 3
                 radius: height / 2
-                color: "#DF6464"
+                color: Theme.accent
 
                 Behavior on width {
                     NumberAnimation {
@@ -113,7 +114,7 @@ PanelWindow {
 
                 Text {
                     anchors.centerIn: parent
-                    color: "#EEEEEE"
+                    color: Theme.fg
                     text: ""
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 18
@@ -127,7 +128,7 @@ PanelWindow {
                     width: root.settingsOpen ? 8 : 0
                     height: 3
                     radius: height / 2
-                    color: "#EEEEEE"
+                    color: Theme.fg
 
                     Behavior on width {
                         NumberAnimation {
@@ -159,8 +160,9 @@ PanelWindow {
                 color: "transparent"
 
                 Text {
+                    id: powerIcon
                     anchors.centerIn: parent
-                    color: "#DF6464"
+                    color: Theme.accent
                     text: "󰐥"
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 18
@@ -168,13 +170,14 @@ PanelWindow {
 
                 Rectangle {
                     id: powerMenuOpenIndicator
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.horizontalCenter: powerIcon.horizontalCenter
+                    anchors.horizontalCenterOffset: -0.5
                     opacity: root.powerMenuOpen ? 1.0 : 0.0
                     y: powerContainer.height + 1
                     width: root.powerMenuOpen ? 8 : 0
                     height: 3
                     radius: height / 2
-                    color: "#DF6464"
+                    color: Theme.accent
 
                     Behavior on width {
                         NumberAnimation {

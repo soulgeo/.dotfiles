@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import "../components"
+import "../theme"
 
 ColumnLayout {
     id: brightnessRoot
@@ -80,7 +81,7 @@ ColumnLayout {
                 readonly property bool isOff: brightnessRoot.brightness <= 0
 
                 text: isOff ? "󰃞" : (brightnessRoot.brightness < 50 ? "󰃝" : "󰃟")
-                color: isOff ? "#71717a" : "#e4e4e7"
+                color: isOff ? Theme.grey : Theme.fg
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 16
                 font.weight: Font.Medium
@@ -134,7 +135,7 @@ ColumnLayout {
 
         Text {
             text: brightnessRoot.brightness + "%"
-            color: "#a1a1aa"
+            color: Theme.grey
             font.family: "JetBrainsMono Nerd Font Propo"
             font.pixelSize: 12
             Layout.preferredWidth: 30

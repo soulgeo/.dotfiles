@@ -1,5 +1,7 @@
 //@ pragma UseQApplication
+import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import "bar"
 import "settings"
@@ -12,6 +14,11 @@ Scope {
 
     // Active overlay identifier ("" = none open)
     property string activeOverlay: ""
+    readonly property int focusedWorkspaceId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1
+
+    onFocusedWorkspaceIdChanged: {
+        root.closeOverlays();
+    }
 
     function toggleOverlay(name) {
         root.activeOverlay = (root.activeOverlay === name) ? "" : name

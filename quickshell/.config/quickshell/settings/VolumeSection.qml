@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import "../components"
+import "../theme"
 
 ColumnLayout {
     id: volumeRoot
@@ -27,7 +28,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 readonly property bool muted: volumeRoot.audioSink?.audio?.muted ?? false
                 text: muted ? "󰝟" : "󰕾"
-                color: muted ? "#f87171" : "#e4e4e7"
+                color: muted ? Theme.warning : Theme.fg
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 16
                 font.weight: Font.Medium
@@ -66,7 +67,7 @@ ColumnLayout {
         Text {
             readonly property real vol: volumeRoot.audioSink?.audio?.volume ?? 0
             text: Math.round(vol * 100) + "%"
-            color: "#a1a1aa"
+            color: Theme.grey
             font.family: "JetBrainsMono Nerd Font Propo"
             font.pixelSize: 12
             Layout.preferredWidth: 30

@@ -4,6 +4,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import "../common"
+import "../components"
+import "../theme"
 
 BaseOverlay {
     id: root
@@ -22,6 +24,112 @@ BaseOverlay {
     // Vim modal navigation state
     property bool isInsertMode: false
     property real lastJTime: 0
+
+    readonly property int barWidth: 3
+    readonly property int barHeight: 18
+    readonly property int stretchedHeight: 32
+    readonly property int halfDuration: 80
+    readonly property int rowHeight: 48
+    readonly property int scrollMargin: 8
+
+    function itemStride() {
+        return root.rowHeight + appsListView.spacing;
+    }
+
+    function maxContentY() {
+        return Math.max(0, appsListView.contentHeight - appsListView.height);
+    }
+
+    function desiredContentYForIndex(idx, currentY) {
+        if (idx < 0 || idx >= root.filteredApps.length) return currentY;
+
+        const stride = itemStride();
+        const itemTop = idx * stride;
+        const itemBottom = itemTop + root.rowHeight;
+
+        const viewTop = currentY + root.scrollMargin;
+        const viewBottom = currentY + appsListView.height - root.scrollMargin;
+
+        let nextY = currentY;
+        if (itemBottom > viewBottom) {
+            nextY = itemBottom - appsListView.height + root.scrollMargin;
+        } else if (itemTop < viewTop) {
+            nextY = itemTop - root.scrollMargin;
+        }
+
+        return Math.max(0, Math.min(maxContentY(), nextY));
+    }
+
+    function indicatorX() {
+        return mainColumn.x + appsListView.x + 8;
+    }
+
+    function indicatorYForIndexAtContentY(idx, contentYPos) {
+        if (idx < 0 || idx >= root.filteredApps.length) return 0;
+        const stride = itemStride();
+        const itemCenterInViewY = (idx * stride + root.rowHeight / 2) - contentYPos;
+        const centerInRootY = mainColumn.y + appsListView.y + itemCenterInViewY;
+        return centerInRootY - barHeight / 2;
+    }
+
+    function indicatorYForIndex(idx) {
+        return indicatorYForIndexAtContentY(idx, appsListView.contentY);
+    }
+
+    function syncIndicator(snap) {
+        if (!root.isOpen || root.filteredApps.length === 0 || root.selectedIndex < 0 || root.selectedIndex >= root.filteredApps.length) {
+            verticalIndicator.visible = false;
+            return;
+        }
+        verticalIndicator.x = indicatorX();
+        const targetY = indicatorYForIndex(root.selectedIndex);
+        if (snap || !verticalIndicator.visible) {
+            verticalIndicator.snapTo(targetY);
+        } else {
+            verticalIndicator.moveTo(targetY);
+        }
+    }
+
+    function navigateToIndex(nextIdx, snap) {
+        if (root.filteredApps.length === 0) {
+            root.selectedIndex = 0;
+            verticalIndicator.visible = false;
+            return;
+        }
+
+        const count = root.filteredApps.length;
+        const clamped = Math.max(0, Math.min(count - 1, nextIdx));
+
+        if (!snap && clamped === root.selectedIndex) {
+            return;
+        }
+
+        root.selectedIndex = clamped;
+
+        if (snap) {
+            scrollAnim.stop();
+            appsListView.contentY = 0;
+            Qt.callLater(() => root.syncIndicator(true));
+            return;
+        }
+
+        const destY = desiredContentYForIndex(clamped, appsListView.contentY);
+
+        if (Math.abs(destY - appsListView.contentY) > 0.5) {
+            scrollAnim.stop();
+            scrollAnim.to = destY;
+            scrollAnim.start();
+        }
+
+        // Aim the indicator at where the selected row will sit once scrolled
+        const targetIndicatorY = indicatorYForIndexAtContentY(clamped, destY);
+        verticalIndicator.x = indicatorX();
+        if (!verticalIndicator.visible) {
+            verticalIndicator.snapTo(targetIndicatorY);
+        } else {
+            verticalIndicator.moveTo(targetIndicatorY);
+        }
+    }
 
     // Ensure cache directory exists before reading/writing history
     Process {
@@ -143,10 +251,7 @@ BaseOverlay {
         }
 
         root.filteredApps = results.map(item => item.app);
-        root.selectedIndex = 0;
-        if (appsListView.count > 0) {
-            appsListView.positionViewAtBeginning();
-        }
+        root.navigateToIndex(0, true);
     }
 
     function launchApp(app) {
@@ -171,16 +276,10 @@ BaseOverlay {
         if (root.isInsertMode) return;
 
         if (event.key === Qt.Key_J || event.key === Qt.Key_Down) {
-            if (root.filteredApps.length > 0) {
-                root.selectedIndex = (root.selectedIndex + 1) % root.filteredApps.length;
-                appsListView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
-            }
+            root.navigateToIndex(root.selectedIndex + 1, false);
             event.accepted = true;
         } else if (event.key === Qt.Key_K || event.key === Qt.Key_Up) {
-            if (root.filteredApps.length > 0) {
-                root.selectedIndex = (root.selectedIndex - 1 + root.filteredApps.length) % root.filteredApps.length;
-                appsListView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
-            }
+            root.navigateToIndex(root.selectedIndex - 1, false);
             event.accepted = true;
         } else if (event.key === Qt.Key_I) {
             root.enterInsertMode();
@@ -199,6 +298,10 @@ BaseOverlay {
             root.searchText = "";
             root.updateFilteredApps();
             root.enterNormalMode();
+            Qt.callLater(() => root.navigateToIndex(0, true));
+        } else {
+            scrollAnim.stop();
+            verticalIndicator.visible = false;
         }
     }
 
@@ -207,6 +310,7 @@ BaseOverlay {
     }
 
     ColumnLayout {
+        id: mainColumn
         anchors.fill: parent
         anchors.margins: 14
         spacing: 12
@@ -216,8 +320,8 @@ BaseOverlay {
             Layout.fillWidth: true
             Layout.preferredHeight: 42
             radius: 0
-            color: "#1c1c24"
-            border.color: root.isInsertMode ? "#89b4fa" : "#2e2e38"
+            color: Theme.bg2
+            border.color: root.isInsertMode ? Theme.accent : Theme.accent_dim
             border.width: 1
 
             RowLayout {
@@ -231,19 +335,19 @@ BaseOverlay {
                     id: searchInput
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    color: "#EEEEEE"
+                    color: Theme.fg
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 13
                     clip: true
                     selectByMouse: true
-                    selectionColor: "#3b4261"
-                    selectedTextColor: "#FFFFFF"
+                    selectionColor: Theme.accent_dim
+                    selectedTextColor: Theme.fg
 
                     Text {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         text: "Search applications..."
-                        color: "#6c7086"
+                        color: Theme.grey
                         font.family: "JetBrainsMono Nerd Font Propo"
                         font.pixelSize: 12
                         visible: !searchInput.text && !searchInput.inputMethodComposing
@@ -292,16 +396,10 @@ BaseOverlay {
 
                         // Arrow keys navigation while in Insert Mode
                         if (event.key === Qt.Key_Down) {
-                            if (root.filteredApps.length > 0) {
-                                root.selectedIndex = (root.selectedIndex + 1) % root.filteredApps.length;
-                                appsListView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
-                            }
+                            root.navigateToIndex(root.selectedIndex + 1, false);
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Up) {
-                            if (root.filteredApps.length > 0) {
-                                root.selectedIndex = (root.selectedIndex - 1 + root.filteredApps.length) % root.filteredApps.length;
-                                appsListView.positionViewAtIndex(root.selectedIndex, ListView.Contain);
-                            }
+                            root.navigateToIndex(root.selectedIndex - 1, false);
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                             if (root.selectedIndex >= 0 && root.selectedIndex < root.filteredApps.length) {
@@ -317,7 +415,7 @@ BaseOverlay {
                     text: "󰅖"
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 14
-                    color: clearMouse.containsMouse ? "#EEEEEE" : "#71717a"
+                    color: clearMouse.containsMouse ? Theme.fg : Theme.grey
                     visible: searchInput.text.length > 0
                     Layout.alignment: Qt.AlignVCenter
 
@@ -346,17 +444,32 @@ BaseOverlay {
 
             model: root.filteredApps
 
+            NumberAnimation {
+                id: scrollAnim
+                target: appsListView
+                property: "contentY"
+                duration: root.halfDuration * 2
+                easing.type: Easing.OutCubic
+            }
+
+            onFlickStarted: scrollAnim.stop()
+
+            onContentYChanged: {
+                if (root.isOpen && verticalIndicator.visible && !scrollAnim.running) {
+                    verticalIndicator.y = root.indicatorYForIndex(root.selectedIndex);
+                }
+            }
+
             delegate: Rectangle {
                 id: delegateItem
                 width: appsListView.width
-                height: 48
+                height: root.rowHeight
                 radius: 0
 
                 readonly property bool isSelected: root.selectedIndex === index
 
-                color: isSelected ? "#2a2a34" : (delegateMouse.containsMouse ? "#1c1c24" : "transparent")
-                border.color: isSelected ? "#3b3b4a" : "transparent"
-                border.width: 1
+                color: "transparent"
+                border.width: 0
 
                 RowLayout {
                     anchors.fill: parent
@@ -364,13 +477,10 @@ BaseOverlay {
                     anchors.rightMargin: 12
                     spacing: 10
 
-                    // Left indicator pill
-                    Rectangle {
-                        Layout.preferredWidth: 3
-                        Layout.preferredHeight: 18
-                        radius: 1.5
-                        color: "#89b4fa"
-                        opacity: delegateItem.isSelected ? 1.0 : 0.0
+                    // Spacer preserving alignment where the moving vertical indicator sits
+                    Item {
+                        Layout.preferredWidth: root.barWidth
+                        Layout.preferredHeight: root.barHeight
                     }
 
                     // App Icon
@@ -396,19 +506,31 @@ BaseOverlay {
                             font.family: "JetBrainsMono Nerd Font Propo"
                             font.pixelSize: 13
                             font.weight: delegateItem.isSelected ? Font.DemiBold : Font.Normal
-                            color: delegateItem.isSelected ? "#FFFFFF" : "#EEEEEE"
+                            color: delegateItem.isSelected ? Theme.fg : Theme.grey
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 120
+                                }
+                            }
                         }
 
                         Text {
                             text: modelData.genericName || modelData.comment || ""
                             font.family: "JetBrainsMono Nerd Font Propo"
                             font.pixelSize: 11
-                            color: "#858595"
+                            color: delegateItem.isSelected ? Theme.fg : Theme.grey
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                             visible: text !== ""
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 120
+                                }
+                            }
                         }
                     }
                 }
@@ -418,7 +540,7 @@ BaseOverlay {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onEntered: root.selectedIndex = index
+                    onEntered: root.navigateToIndex(index, false)
                     onClicked: root.launchApp(modelData)
                 }
             }
@@ -438,7 +560,7 @@ BaseOverlay {
                         text: "󰍉"
                         font.family: "JetBrainsMono Nerd Font Propo"
                         font.pixelSize: 28
-                        color: "#585b70"
+                        color: Theme.grey
                         Layout.alignment: Qt.AlignHCenter
                     }
 
@@ -446,11 +568,22 @@ BaseOverlay {
                         text: "No applications found"
                         font.family: "JetBrainsMono Nerd Font Propo"
                         font.pixelSize: 13
-                        color: "#6c7086"
+                        color: Theme.grey
                         Layout.alignment: Qt.AlignHCenter
                     }
                 }
             }
         }
+    }
+
+    StretchIndicator {
+        id: verticalIndicator
+        orientation: "vertical"
+        thickness: root.barWidth
+        compactLength: root.barHeight
+        stretchedLength: root.stretchedHeight
+        halfDuration: root.halfDuration
+        indicatorColor: Theme.fg
+        x: root.indicatorX()
     }
 }

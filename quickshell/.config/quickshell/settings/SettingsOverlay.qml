@@ -6,10 +6,19 @@ BaseOverlay {
     id: root
 
     cardWidth: 300
-    cardHeight: 380
+    cardHeight: contentLayout.implicitHeight + contentLayout.anchors.margins * 2
+
+    onIsOpenChanged: {
+        if (!isOpen) {
+            audioOutputPicker.expanded = false
+        }
+    }
 
     ColumnLayout {
-        anchors.fill: parent
+        id: contentLayout
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.margins: 20
         spacing: 24
 
@@ -21,6 +30,9 @@ BaseOverlay {
             Layout.fillWidth: true
         }
 
-        Item { Layout.fillHeight: true }
+        AudioOutputPicker {
+            id: audioOutputPicker
+            Layout.fillWidth: true
+        }
     }
 }

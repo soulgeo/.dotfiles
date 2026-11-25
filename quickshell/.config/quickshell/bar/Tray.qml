@@ -2,12 +2,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
+import "../theme"
 
 Rectangle {
     id: root
     height: 26
     radius: 13
-    color: isExpanded ? "#1E1E1E" : "transparent"
+    color: isExpanded ? Theme.bg2 : "transparent"
     clip: true
 
     property bool menuOpen: false
@@ -38,7 +39,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             font.family: "JetBrainsMono Nerd Font Propo"
             font.pixelSize: 13
-            color: SystemTray.items.values.length > 0 ? "#EEEEEE" : "#808080"
+            color: SystemTray.items.values.length > 0 ? Theme.fg : Theme.grey
             text: root.isExpanded ? "" : ""
         }
 

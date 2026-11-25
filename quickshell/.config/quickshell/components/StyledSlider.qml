@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import "../theme"
 
 Slider {
     id: control
@@ -7,10 +8,10 @@ Slider {
     // Set true when muted (volume) or at 0% (brightness) to shift active bar to muted grey
     property bool muted: false
 
-    // Customizable colors with your current palette as defaults
-    property color activeColor: muted ? "#71717a" : "#89b4fa"
-    property color trackColor: "#27272a"
-    property color handleColor: pressed ? "#b4befe" : "#cdd6f4"
+    // Customizable colors with theme palette as defaults
+    property color activeColor: muted ? Theme.grey : Theme.accent
+    property color trackColor: Theme.bg2
+    property color handleColor: pressed ? Theme.accent : Theme.fg
 
     property int trackHeight: 6
     property int trackGap: 10

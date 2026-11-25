@@ -1,5 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
+import "../components"
+import "../theme"
 
 Item {
     id: root
@@ -34,47 +36,11 @@ Item {
 
         // Snap immediately on initial load before indicator is visible
         if (!activeIndicator.visible) {
-            activeIndicator.x = targetX;
-            activeIndicator.width = dotWidth;
-            activeIndicator.visible = true;
+            activeIndicator.snapTo(targetX);
             return;
         }
 
-        if (Math.abs(targetX - activeIndicator.x) < 0.5 && activeIndicator.width === dotWidth) {
-            return;
-        }
-
-        moveAnim.stop();
-
-        const startX = activeIndicator.x;
-        const delta = stretchedWidth - dotWidth;
-        const travel = targetX - startX;
-
-        widthFirstHalf.from = activeIndicator.width;
-        widthFirstHalf.to = stretchedWidth;
-        widthSecondHalf.from = stretchedWidth;
-        widthSecondHalf.to = dotWidth;
-
-        if (targetX > startX) {
-            // Moving right: glide partway while expanding width, then finish moving as width contracts
-            const midX = startX + travel * 0.45;
-            xFirstHalf.from = startX;
-            xFirstHalf.to = midX;
-
-            xSecondHalf.from = midX;
-            xSecondHalf.to = targetX;
-        } else {
-            // Moving left: shift left by both the stretch delta and part of the travel during expansion,
-            // then settle into targetX while contracting back to dotSize
-            const midX = startX - delta + travel * 0.45;
-            xFirstHalf.from = startX;
-            xFirstHalf.to = midX;
-
-            xSecondHalf.from = midX;
-            xSecondHalf.to = targetX;
-        }
-
-        moveAnim.start();
+        activeIndicator.moveTo(targetX);
     }
 
     Rectangle {
@@ -112,7 +78,7 @@ Item {
                     text: wsRepeater.wsIcons[parent.index] ?? (parent.index + 1)
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 12
-                    color: parent.ws ? "#EEEEEE" : "#808080"
+                    color: parent.ws ? Theme.fg : Theme.grey
 
                     Behavior on color {
                         ColorAnimation {
@@ -132,51 +98,14 @@ Item {
         }
     }
 
-    Rectangle {
+    StretchIndicator {
         id: activeIndicator
-        visible: false
+        orientation: "horizontal"
+        thickness: root.dotHeight
+        compactLength: root.dotWidth
+        stretchedLength: root.stretchedWidth
+        halfDuration: root.halfDuration
+        indicatorColor: Theme.fg
         y: wsRow.height - height - 4
-        width: root.dotWidth
-        height: root.dotHeight
-        radius: height / 2
-        color: "#EEEEEE"
-    }
-
-    ParallelAnimation {
-        id: moveAnim
-
-        SequentialAnimation {
-            NumberAnimation {
-                id: xFirstHalf
-                target: activeIndicator
-                property: "x"
-                duration: root.halfDuration
-                easing.type: Easing.InQuad
-            }
-            NumberAnimation {
-                id: xSecondHalf
-                target: activeIndicator
-                property: "x"
-                duration: root.halfDuration
-                easing.type: Easing.OutQuad
-            }
-        }
-
-        SequentialAnimation {
-            NumberAnimation {
-                id: widthFirstHalf
-                target: activeIndicator
-                property: "width"
-                duration: root.halfDuration
-                easing.type: Easing.InQuad
-            }
-            NumberAnimation {
-                id: widthSecondHalf
-                target: activeIndicator
-                property: "width"
-                duration: root.halfDuration
-                easing.type: Easing.OutQuad
-            }
-        }
     }
 }

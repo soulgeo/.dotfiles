@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import "../theme"
 
 PanelWindow {
     id: root
@@ -49,9 +50,9 @@ PanelWindow {
     // --- Card Dimensions & Appearance ---
     property real cardWidth: 300
     property real cardHeight: 380
-    property color cardColor: "#121212"
+    property color cardColor: Theme.bg
     property real cardRadius: 0
-    property color cardBorderColor: "#BBBBBB"
+    property color cardBorderColor: Theme.grey
     property real cardBorderWidth: 2
     property real cardPadding: 0
 

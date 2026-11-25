@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "../theme"
 
 Text {
     id: root
@@ -11,6 +12,6 @@ Text {
 
     font.family: "JetBrainsMono Nerd Font Propo"
     font.pixelSize: 13
-    color: "#EEEEEE"
-    text: Qt.formatDateTime(clock.date, " hh:mm AP")
+    color: Theme.fg
+    text: Qt.formatDateTime(clock.date, "hh:mm AP")
 }
