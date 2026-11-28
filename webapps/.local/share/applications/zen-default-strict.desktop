@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Zen Browser (Strict Default)
-Comment=Always opens links in the Default Profile
-Exec=zen-browser -P "Default (release)" %u
-Icon=zen-browser
-Terminal=false
-Type=Application
-Categories=Network;WebBrowser;
-MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;text/mml;x-scheme-handler/http;x-scheme-handler/https;
