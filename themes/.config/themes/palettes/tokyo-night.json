@@ -1,0 +1,41 @@
+{
+  "name": "Tokyo Night",
+  "mode": "dark",
+  "ghostty_theme": "TokyoNight Night",
+  "default_wallpaper": "tokyo-night/anime-water.png",
+  "colors": {
+    "bg": "#1a1b26",
+    "bg2": "#16161e",
+    "fg": "#c0caf5",
+    "accent_dim": "#5d7ac4",
+    "accent": "#7aa2f7",
+    "warning": "#e0af68",
+    "warning_dim": "#b88b4a",
+    "warning_alt": "#f7768e",
+    "success": "#9ece6a",
+    "info": "#7dcfff",
+
+    "black": "#15161e",
+    "grey": "#565f89",
+    "white": "#c0caf5",
+    "red": "#f7768e",
+    "green": "#9ece6a",
+    "yellow": "#e0af68",
+    "orange": "#ff9e64",
+    "blue": "#7aa2f7",
+    "purple": "#bb9af7",
+    "cyan": "#7dcfff",
+
+    "ansi": [
+      "#15161e", "#f7768e", "#9ece6a", "#e0af68",
+      "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
+      "#414868", "#f7768e", "#9ece6a", "#e0af68",
+      "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"
+    ],
+    "cursor": "#c0caf5"
+  },
+  "nvim": {
+    "colorscheme": "tokyonight-night",
+    "setup": "require(\"tokyonight\").setup({ transparent = true })"
+  }
+}

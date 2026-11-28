@@ -1,0 +1,40 @@
+{
+  "name": "Gruber Darker",
+  "mode": "dark",
+  "default_wallpaper": "gruber-darker/grid.jpg",
+  "colors": {
+    "bg": "#181818",
+    "bg2": "#282828",
+    "fg": "#f4f4f1",
+    "accent_dim": "#cc8c3c",
+    "accent": "#ffdd33",
+    "warning": "#ffdd33",
+    "warning_dim": "#cc8c3c",
+    "warning_alt": "#f43841",
+    "success": "#73c936",
+    "info": "#96a6c8",
+
+    "black": "#181818",
+    "grey": "#95a99f",
+    "white": "#f4f4f1",
+    "red": "#f43841",
+    "green": "#73c936",
+    "yellow": "#ffdd33",
+    "orange": "#cc8c3c",
+    "blue": "#96a6c8",
+    "purple": "#9e95c7",
+    "cyan": "#95a99f",
+
+    "ansi": [
+      "#181818", "#f43841", "#73c936", "#ffdd33",
+      "#96a6c8", "#9e95c7", "#95a99f", "#f4f4f1",
+      "#52494e", "#f43841", "#73c936", "#ffdd33",
+      "#96a6c8", "#9e95c7", "#95a99f", "#ffffff"
+    ],
+    "cursor": "#ffdd33"
+  },
+  "nvim": {
+    "colorscheme": "gruber-darker",
+    "setup": ""
+  }
+}

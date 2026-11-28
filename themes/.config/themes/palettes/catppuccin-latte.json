@@ -1,0 +1,33 @@
+{
+  "name": "Catppuccin Latte",
+  "mode": "light",
+  "default_wallpaper": "catppuccin-latte/lyre.jpg",
+  "ghostty_theme": "Catppuccin Latte",
+  "colors": {
+    "bg": "#eff1f5",
+    "bg2": "#e6e9ef",
+    "fg": "#4c4f69",
+    "accent_dim": "#7287fd",
+    "accent": "#8839ef",
+    "warning": "#df8e1d",
+    "warning_dim": "#fe640b",
+    "warning_alt": "#e64553",
+    "success": "#40a02b",
+    "info": "#04a5e5",
+
+    "black": "#1e1e2e",
+    "grey": "#4c4f69",
+    "white": "#eff1f5",
+    "red": "#e64553",
+    "green": "#40a02b",
+    "yellow": "#df8e1d",
+    "orange": "#fe640b",
+    "blue": "#7287fd",
+    "purple": "#8839ef",
+    "cyan": "#04a5e5"
+  },
+  "nvim": {
+    "colorscheme": "catppuccin-latte",
+    "setup": ""
+  }
+}

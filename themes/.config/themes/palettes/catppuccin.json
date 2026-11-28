@@ -1,0 +1,35 @@
+{
+  "name": "Catppuccin",
+  "mode": "dark",
+  "default_wallpaper": "catppuccin/street.jpg",
+  "ghostty_theme": "Catppuccin Mocha",
+  "colors": {
+    "bg": "#1e1e2e",
+    "bg2": "#313244",
+    "fg": "#cdd6f4",
+    "accent_dim": "#f38ba8",
+    "accent": "#a6e3a1",
+    "warning": "#fab387",
+    "warning_dim": "#ef9f76",
+    "warning_alt": "#f9e2af",
+    "success": "#89b4fa",
+    "info": "#89b4fa",
+
+    "black": "#1e1e2e",
+    "grey": "#6c7086",
+    "white": "#cdd6f4",
+    "red": "#f38ba8",
+    "green": "#a6e3a1",
+    "yellow": "#f9e2af",
+    "orange": "#fab387",
+    "blue": "#89b4fa",
+    "purple": "#cba6f7",
+    "cyan": "#74c7ec",
+
+    "cursor": "#f5e0dc"
+  },
+  "nvim": {
+    "colorscheme": "catppuccin",
+    "setup": "require(\"catppuccin\").setup({ transparent_background = true })"
+  }
+}

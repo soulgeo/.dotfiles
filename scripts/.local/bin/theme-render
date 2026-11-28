@@ -36,18 +36,6 @@ write_text_atomic() {
     mv -f "$tmp_path" "$target"
 }
 
-replace_symlink() {
-    local target="$1"
-    local link_path="$2"
-    local dir tmp_link
-
-    dir="$(dirname "$link_path")"
-    mkdir -p "$dir"
-    tmp_link="$(mktemp -u "${dir}/.$(basename "$link_path").tmp.XXXXXX")"
-    ln -s "$target" "$tmp_link"
-    mv -Tf "$tmp_link" "$link_path"
-}
-
 # Build key=value pairs from palette JSON (colors, ansi.N, mode, name, cursor)
 declare -A VARS=()
 while IFS=$'\t' read -r k v; do
@@ -164,41 +152,8 @@ render_neovim() {
     fi
 }
 
-render_yazi() {
-    local yazi_dir="${HOME_DIR}/.config/yazi"
-    local yazi_nvim_dir="${HOME_DIR}/.config/yazi-nvim"
-    local yazi_flavor source_toml target_toml nvim_toml
-
-    [ -d "$yazi_dir" ] || return 0
-
-    yazi_flavor="$(jq -r --arg id "$THEME" '(.yazi_theme // "") | if . == "" then $id else . end' "$PALETTE_FILE")"
-    source_toml="${yazi_dir}/theme-${yazi_flavor}.toml"
-    if [ ! -f "$source_toml" ]; then
-        echo "Warning: Yazi theme not found at $source_toml" >&2
-        return 0
-    fi
-
-    target_toml="${yazi_dir}/theme.toml"
-    if [ -L "$target_toml" ] || [ ! -e "$target_toml" ] || [ -f "$target_toml" ]; then
-        replace_symlink "$source_toml" "$target_toml"
-    fi
-
-    if [ -d "$yazi_nvim_dir" ]; then
-        nvim_toml="${yazi_nvim_dir}/theme.toml"
-        if [ -L "$nvim_toml" ] || [ ! -e "$nvim_toml" ] || [ -f "$nvim_toml" ]; then
-            replace_symlink "$source_toml" "$nvim_toml"
-        fi
-
-        if [ -d "${yazi_dir}/flavors" ]; then
-            rm -rf "${yazi_nvim_dir}/flavors"
-            ln -s "${yazi_dir}/flavors" "${yazi_nvim_dir}/flavors"
-        fi
-    fi
-}
-
 write_text_atomic "${CACHE_DIR}/current_theme" "${THEME}"$'\n'
 render_ghostty
 render_tmux
 render_neovim
-render_yazi
 wait

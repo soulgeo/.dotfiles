@@ -1,0 +1,40 @@
+{
+  "name": "Ashen",
+  "mode": "dark",
+  "default_wallpaper": "ashen/escape.jpg",
+  "colors": {
+    "bg": "#121212",
+    "bg2": "#1e1e1e",
+    "fg": "#d5d5d5",
+    "accent_dim": "#b14242",
+    "accent": "#df6464",
+    "warning": "#d87c4a",
+    "warning_dim": "#c4693d",
+    "warning_alt": "#e49a44",
+    "success": "#629c7d",
+    "info": "#4a8b8b",
+
+    "black": "#121212",
+    "grey": "#858595",
+    "white": "#d5d5d5",
+    "red": "#df6464",
+    "green": "#629c7d",
+    "yellow": "#e49a44",
+    "orange": "#d87c4a",
+    "blue": "#4a8b8b",
+    "purple": "#89492a",
+    "cyan": "#4a8b8b",
+
+    "ansi": [
+      "#121212", "#b14242", "#d87c4a", "#e49a44",
+      "#4a8b8b", "#a7a7a7", "#b4b4b4", "#d5d5d5",
+      "#949494", "#b14242", "#d87c4a", "#e49a44",
+      "#4a8b8b", "#a7a7a7", "#b4b4b4", "#d5d5d5"
+    ],
+    "cursor": "#d5d5d5"
+  },
+  "nvim": {
+    "colorscheme": "ashen",
+    "setup": ""
+  }
+}

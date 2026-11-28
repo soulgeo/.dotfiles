@@ -1,0 +1,33 @@
+{
+  "name": "Nord",
+  "mode": "dark",
+  "default_wallpaper": "nord/cpu_city.png",
+  "ghostty_theme": "Nord",
+  "colors": {
+    "bg": "#2e3440",
+    "bg2": "#3b4252",
+    "fg": "#eceff4",
+    "accent_dim": "#5e81ac",
+    "accent": "#88c0d0",
+    "warning": "#d08770",
+    "warning_dim": "#bf616a",
+    "warning_alt": "#ebcb8b",
+    "success": "#a3be8c",
+    "info": "#81a1c1",
+
+    "black": "#2e3440",
+    "grey": "#7b88a1",
+    "white": "#eceff4",
+    "red": "#bf616a",
+    "green": "#a3be8c",
+    "yellow": "#ebcb8b",
+    "orange": "#d08770",
+    "blue": "#5e81ac",
+    "purple": "#b48ead",
+    "cyan": "#88c0d0"
+  },
+  "nvim": {
+    "colorscheme": "nord",
+    "setup": ""
+  }
+}

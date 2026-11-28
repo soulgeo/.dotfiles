@@ -1,0 +1,33 @@
+{
+  "name": "Rose Pine Dawn",
+  "mode": "light",
+  "default_wallpaper": "rose-pine-dawn/coffee.jpg",
+  "ghostty_theme": "Rose Pine Dawn",
+  "colors": {
+    "bg": "#faf4ed",
+    "bg2": "#fffaf3",
+    "fg": "#575279",
+    "accent_dim": "#797593",
+    "accent": "#907aa9",
+    "warning": "#ea9d34",
+    "warning_dim": "#d7827e",
+    "warning_alt": "#b4637a",
+    "success": "#286983",
+    "info": "#56949f",
+
+    "black": "#575279",
+    "grey": "#9893a5",
+    "white": "#faf4ed",
+    "red": "#b4637a",
+    "green": "#286983",
+    "yellow": "#ea9d34",
+    "orange": "#d7827e",
+    "blue": "#56949f",
+    "purple": "#907aa9",
+    "cyan": "#56949f"
+  },
+  "nvim": {
+    "colorscheme": "rose-pine-dawn",
+    "setup": ""
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Rose Pine",
+  "mode": "dark",
+  "default_wallpaper": "rose-pine/fractal.jpg",
+  "ghostty_theme": "Rose Pine",
+  "colors": {
+    "bg": "#191724",
+    "bg2": "#1f1d2e",
+    "fg": "#e0def4",
+    "accent_dim": "#908caa",
+    "accent": "#c4a7e7",
+    "warning": "#f6c177",
+    "warning_dim": "#ebbcba",
+    "warning_alt": "#eb6f92",
+    "success": "#31748f",
+    "info": "#9ccfd8",
+
+    "black": "#191724",
+    "grey": "#6e6a86",
+    "white": "#e0def4",
+    "red": "#eb6f92",
+    "green": "#31748f",
+    "yellow": "#f6c177",
+    "orange": "#ebbcba",
+    "blue": "#9ccfd8",
+    "purple": "#c4a7e7",
+    "cyan": "#9ccfd8"
+  },
+  "nvim": {
+    "colorscheme": "rose-pine",
+    "setup": ""
+  }
+}

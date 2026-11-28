@@ -1,0 +1,6 @@
+set -g @nova-status-style-fg "{{fg}}"
+set -g @nova-status-style-active-bg "{{accent}}"
+set -g @nova-status-style-active-fg "{{bg2}}"
+set -g @nova-segment-mode-colors "default {{accent}}"
+set -g @nova-segment-session-colors "{{bg2}} {{accent}}"
+set -g @nova-segment-whoami-colors "default {{accent}}"
