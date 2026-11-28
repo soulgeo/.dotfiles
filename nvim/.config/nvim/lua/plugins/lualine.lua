@@ -1,157 +1,127 @@
 return {
-    "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    config = function()
-        local function get_theme()
-            local theme_name = vim.g.colors_name
-            if theme_name == "ashen" then
-                local custom = require("lualine.themes.horizon")
-
-                custom.normal.a.bg = "#B4B4B4"
-                custom.insert.a.bg = "#4A8B8B"
-                custom.visual.a.bg = "#DF6464"
-                custom.command.a.bg = "#D87C4A"
-                custom.replace.a.bg = "#E49A44"
-                custom.inactive.a.bg = "none"
-
-                custom.normal.b.bg = "#121212"
-                custom.insert.b.bg = "#121212"
-                custom.visual.b.bg = "#121212"
-                custom.command.b.bg = "#121212"
-                custom.replace.b.bg = "#121212"
-                custom.inactive.b.bg = "#121212"
-
-                custom.normal.c.bg = "none"
-                custom.insert.c.bg = "none"
-                custom.visual.c.bg = "none"
-                custom.command.c.bg = "none"
-                custom.replace.c.bg = "none"
-                custom.inactive.c.bg = "none"
-                return custom
-            elseif theme_name == "gruvbox" then
-                local custom = require("lualine.themes.gruvbox")
-                custom.normal.c.bg = "none"
-                custom.insert.c.bg = "none"
-                custom.visual.c.bg = "none"
-                custom.command.c.bg = "none"
-                custom.replace.c.bg = "none"
-                custom.inactive.c.bg = "none"
-                return custom
-            elseif theme_name == "catppuccin" then
-                local custom = require("lualine.themes.catppuccin")
-                custom.normal.c.bg = "none"
-                custom.insert.c.bg = "none"
-                custom.visual.c.bg = "none"
-                custom.command.c.bg = "none"
-                custom.replace.c.bg = "none"
-                custom.inactive.c.bg = "none"
-                return custom
-            elseif theme_name == "nord" then
-                local ok, custom = pcall(require, "lualine.themes.nord")
-                if ok then
-                    -- Built-in nord theme uses a simpler structure for non-normal modes
-                    -- but we can safely override sections if they exist
-                    local sections = { "normal", "insert", "visual", "replace", "command", "inactive" }
-                    for _, section in ipairs(sections) do
-                        if custom[section] and custom[section].c then
-                            custom[section].c.bg = "none"
-                        end
-                    end
-                    -- For Nord specifically, it might need command defined if not present
-                    if not custom.command and custom.normal then
-                        custom.command = vim.deepcopy(custom.normal)
-                        custom.command.c.bg = "none"
-                    end
-                    return custom
-                end
-                return "nord"
-            elseif theme_name == "gruber-darker" then
-                local custom = {
-                    normal = {
-                        a = { fg = "#181818", bg = "#ffdd33", gui = "bold" },
-                        b = { fg = "#f4f4f1", bg = "#282828" },
-                        c = { fg = "#f4f4f1", bg = "none" },
-                    },
-                    insert = {
-                        a = { fg = "#181818", bg = "#73c936", gui = "bold" },
-                        b = { fg = "#f4f4f1", bg = "#282828" },
-                        c = { fg = "#f4f4f1", bg = "none" },
-                    },
-                    visual = {
-                        a = { fg = "#181818", bg = "#9e95c7", gui = "bold" },
-                        b = { fg = "#f4f4f1", bg = "#282828" },
-                        c = { fg = "#f4f4f1", bg = "none" },
-                    },
-                    replace = {
-                        a = { fg = "#181818", bg = "#f43841", gui = "bold" },
-                        b = { fg = "#f4f4f1", bg = "#282828" },
-                        c = { fg = "#f4f4f1", bg = "none" },
-                    },
-                    command = {
-                        a = { fg = "#181818", bg = "#cc8c3c", gui = "bold" },
-                        b = { fg = "#f4f4f1", bg = "#282828" },
-                        c = { fg = "#f4f4f1", bg = "none" },
-                    },
-                    inactive = {
-                        a = { fg = "#95a99f", bg = "#181818", gui = "bold" },
-                        b = { fg = "#95a99f", bg = "#181818" },
-                        c = { fg = "#95a99f", bg = "none" },
-                    },
-                }
-                return custom
-            else
-                return "auto"
-            end
+  "nvim-lualine/lualine.nvim",
+  dependencies = { "nvim-tree/nvim-web-devicons" },
+  config = function()
+    local function transparent_c(tbl)
+      if type(tbl) ~= "table" then
+        return tbl
+      end
+      for _, mode in ipairs({ "normal", "insert", "visual", "replace", "command", "terminal", "inactive" }) do
+        if type(tbl[mode]) == "table" and type(tbl[mode].c) == "table" then
+          tbl[mode].c.bg = "none"
         end
+      end
+      return tbl
+    end
 
-        require("lualine").setup({
-            options = {
-                theme = get_theme(),
-            },
-            sections = {
-                lualine_a = { "mode" },
-                lualine_b = { "branch" },
-                lualine_c = { "filename" },
-                lualine_x = {
-                    {
-                        function()
-                            -- wrap call so plugin can be lazy-loaded safely
-                            return require("lsp-progress").progress()
-                        end,
-                        color = { gui = "bold" },
-                    },
-                },
-                lualine_y = { "diagnostics", "encoding", "filetype" },
-                lualine_z = { "location" },
-            },
-        })
-        -- and make sure lualine refreshes when progress updates:
-        vim.api.nvim_create_augroup("lualine_augroup", { clear = true })
-        vim.api.nvim_create_autocmd("User", {
-            group = "lualine_augroup",
-            pattern = "LspProgressStatusUpdated",
-            callback = require("lualine").refresh,
-        })
-        -- Clear StatusLine/StatusLineNC backgrounds (use hi! to cover both GUI/cterm)
-        local function clear_statusline_bg()
-            vim.cmd([[
-                silent! hi! StatusLine guibg=NONE ctermbg=NONE
-                silent! hi! StatusLineNC guibg=NONE ctermbg=NONE
-            ]])
+    local custom_palettes = {
+      ashen = function()
+        local t = vim.deepcopy(require("lualine.themes.horizon"))
+        t.normal.a.bg = "#B4B4B4"
+        t.insert.a.bg = "#4A8B8B"
+        t.visual.a.bg = "#DF6464"
+        t.command.a.bg = "#D87C4A"
+        t.replace.a.bg = "#E49A44"
+        t.inactive.a.bg = "none"
+        for _, mode in ipairs({ "normal", "insert", "visual", "replace", "command", "inactive" }) do
+          if t[mode] and t[mode].b then
+            t[mode].b.bg = "#121212"
+          end
         end
+        return transparent_c(t)
+      end,
+      ["gruber-darker"] = function()
+        local modes = {
+          normal = "#ffdd33",
+          insert = "#73c936",
+          visual = "#9e95c7",
+          replace = "#f43841",
+          command = "#cc8c3c",
+        }
+        local out = {}
+        for mode, accent in pairs(modes) do
+          out[mode] = {
+            a = { fg = "#181818", bg = accent, gui = "bold" },
+            b = { fg = "#f4f4f1", bg = "#282828" },
+            c = { fg = "#f4f4f1", bg = "none" },
+          }
+        end
+        out.inactive = {
+          a = { fg = "#95a99f", bg = "#181818", gui = "bold" },
+          b = { fg = "#95a99f", bg = "#181818" },
+          c = { fg = "#95a99f", bg = "none" },
+        }
+        return out
+      end,
+    }
 
-        -- Apply now and whenever colorscheme changes (prevents overrides)
-        clear_statusline_bg()
-        vim.api.nvim_create_autocmd("ColorScheme", {
-            pattern = "*",
-            callback = function()
-                clear_statusline_bg()
-                require("lualine").setup({
-                    options = {
-                        theme = get_theme(),
-                    },
-                })
+    local function resolve_theme()
+      local name = vim.g.colors_name or ""
+      if custom_palettes[name] then
+        return custom_palettes[name]()
+      end
+
+      -- Try matching lualine theme (handles e.g. "tokyonight-night" -> "tokyonight" fallback)
+      for _, candidate in ipairs({ name, name:match("^[^-]+") }) do
+        if candidate and candidate ~= "" then
+          local ok, mod = pcall(require, "lualine.themes." .. candidate)
+          if ok and type(mod) == "table" then
+            return transparent_c(vim.deepcopy(mod))
+          end
+        end
+      end
+
+      return "auto"
+    end
+
+    local function clear_statusline_bg()
+      vim.api.nvim_set_hl(0, "StatusLine", { bg = "none", ctermbg = "none" })
+      vim.api.nvim_set_hl(0, "StatusLineNC", { bg = "none", ctermbg = "none" })
+    end
+
+    require("lualine").setup({
+      options = {
+        theme = resolve_theme(),
+      },
+      sections = {
+        lualine_a = { "mode" },
+        lualine_b = { "branch" },
+        lualine_c = { "filename" },
+        lualine_x = {
+          {
+            function()
+              return require("lsp-progress").progress()
             end,
+            color = { gui = "bold" },
+          },
+        },
+        lualine_y = { "diagnostics", "encoding", "filetype" },
+        lualine_z = { "location" },
+      },
+    })
+
+    local group = vim.api.nvim_create_augroup("lualine_augroup", { clear = true })
+
+    vim.api.nvim_create_autocmd("User", {
+      group = group,
+      pattern = "LspProgressStatusUpdated",
+      callback = function()
+        require("lualine").refresh()
+      end,
+    })
+
+    clear_statusline_bg()
+    vim.api.nvim_create_autocmd("ColorScheme", {
+      group = group,
+      pattern = "*",
+      callback = function()
+        clear_statusline_bg()
+        require("lualine").setup({
+          options = {
+            theme = resolve_theme(),
+          },
         })
-    end,
+      end,
+    })
+  end,
 }
