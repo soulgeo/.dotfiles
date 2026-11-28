@@ -4,7 +4,7 @@
 LOG_FILE="/tmp/wf-recorder.log"
 
 # Ensure Videos directory exists
-mkdir -p "$HOME/Videos"
+mkdir -p "$HOME/videos"
 
 # Check if wf-recorder is running
 if pgrep -x "wf-recorder" > /dev/null; then
@@ -15,12 +15,12 @@ if pgrep -x "wf-recorder" > /dev/null; then
 fi
 
 # Define filename with timestamp
-FILENAME="$HOME/Videos/recording_$(date +%Y-%m-%d_%H-%M-%S).mp4"
+FILENAME="$HOME/videos/recording_$(date +%Y-%m-%d_%H-%M-%S).mp4"
 MODE="$1"
 
 if [ "$MODE" == "fullscreen" ]; then
     notify-send "Screen Recording" "Fullscreen recording started..."
-    wf-recorder -f "$FILENAME" &> "$LOG_FILE" &
+    wf-recorder -a"$(pactl get-default-sink).monitor" -f "$FILENAME" &> "$LOG_FILE" &
 elif [ "$MODE" == "region" ]; then
     # Check if slurp is installed
     if ! command -v slurp &> /dev/null; then
@@ -35,7 +35,7 @@ elif [ "$MODE" == "region" ]; then
     fi
     
     notify-send "Screen Recording" "Region recording started..."
-    wf-recorder -g "$GEOMETRY" -f "$FILENAME" &> "$LOG_FILE" &
+    wf-recorder -a"$(pactl get-default-sink).monitor" -g "$GEOMETRY" -f "$FILENAME" &> "$LOG_FILE" &
 else
     echo "Usage: $0 [fullscreen|region]"
     exit 1

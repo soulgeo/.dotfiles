@@ -8,8 +8,6 @@
 --you will need to set dark theme for qt apps from kde more difficult thans with gnome :D:
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
--- TODO: manual review — top-level key 'blurls = waybar' has no enclosing section
-
 hl.on("config.reloaded", function()
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme \"prefer-dark\"")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme \"Adwaita-dark\"")

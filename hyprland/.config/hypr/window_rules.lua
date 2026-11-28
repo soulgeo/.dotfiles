@@ -57,17 +57,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "windowrule-7",
-    match = {
-        title = "^(Power)$",
-    },
-    workspace = "special:wofi",
-})
-
-hl.window_rule({
     name = "windowrule-8",
     match = {
-        class = "^(music_player)$",
+        class = "^(music\\.player)$",
     },
     float = true,
     size = "720 720",
@@ -91,22 +83,6 @@ hl.window_rule({
     float = true,
     size = "(monitor_w*0.5) (monitor_h*0.4)",
     center = true,
-})
-
-hl.window_rule({
-    name = "wofi_theme",
-    match = {
-        title = "^(Theme Select)$",
-    },
-    workspace = "special:wofi",
-})
-
-hl.window_rule({
-    name = "wofi_background",
-    match = {
-        title = "^(Select Wallpaper.*)$",
-    },
-    workspace = "special:wofi",
 })
 
 hl.window_rule({
@@ -134,9 +110,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "windowrule-15",
+    name = "discord",
     match = {
-        class = "^(discord)$",
+        class = "^(vesktop)$",
     },
     workspace = "5",
     center = true,
@@ -162,7 +138,7 @@ hl.window_rule({
 hl.window_rule({
     name = "windowrule-18",
     match = {
-        class = "^(Alacritty)$",
+        class = "^(com\\.mitchellh\\.ghostty)$",
         float = 1,
     },
     size = "(monitor_w*0.7) (monitor_h*0.7)",
@@ -172,7 +148,7 @@ hl.window_rule({
 hl.window_rule({
     name = "windowrule-19",
     match = {
-        class = "^(fzf-install)$",
+        class = "^(fzf.install)$",
     },
     float = true,
     center = true,
@@ -222,12 +198,12 @@ hl.window_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "match:namespace waybar" },
-    blur = true,
+    match = { namespace = "quickshell"},
+    no_anim = true,
 })
 
 hl.window_rule({
-    name = "windowrule-1",
+    name = "electron-test-app",
     match = {
         initial_class = "^(electron-test-app)",
     },
@@ -236,3 +212,10 @@ hl.window_rule({
     workspace = "3",
 })
 
+hl.window_rule({
+    name = "unity-neovim",
+    match = {
+        initial_title = "^(unity-nvim)",
+    },
+    workspace = "2",
+})

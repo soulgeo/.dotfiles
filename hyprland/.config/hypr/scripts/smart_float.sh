@@ -19,7 +19,7 @@ hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })'
 
 # 5. ONLY resize if the window was previously TILED (false) 
 # and is the correct class.
-if [[ "$is_floating" == "false" ]] && [[ "$window_class" == "Alacritty" || "$window_class" == "terminal-float" ]]; then
+if [[ "$is_floating" == "false" ]] && [[ "$window_class" == "com.mitchellh.ghostty" || "$window_class" == "terminal-float" ]]; then
     hyprctl dispatch "hl.dsp.window.resize({ x = $target_w, y = $target_h, relative = false })"
     hyprctl dispatch 'hl.dsp.window.center({})'
 fi

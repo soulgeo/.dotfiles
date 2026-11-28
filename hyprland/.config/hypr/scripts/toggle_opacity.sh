@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 
-OPACITY_FILE="$HOME/.config/alacritty/opacity.toml"
-
-# If the file doesn't exist, create it with default 1.0
-if [ ! -f "$OPACITY_FILE" ]; then
-    echo -e "[window]\nopacity = 1.0" > "$OPACITY_FILE"
-fi
-
-# Check current state by searching the file
-if grep -q "opacity = 1.0" "$OPACITY_FILE"; then
-    echo -e "[window]\nopacity = 0.9" > "$OPACITY_FILE"
+CONFIG_DIR="$HOME/.config/ghostty"
+if [ -f "$CONFIG_DIR/config.ghostty" ]; then
+    CONFIG_FILE="$CONFIG_DIR/config.ghostty"
+elif [ -f "$CONFIG_DIR/config" ]; then
+    CONFIG_FILE="$CONFIG_DIR/config"
 else
-    echo -e "[window]\nopacity = 1.0" > "$OPACITY_FILE"
+    mkdir -p "$CONFIG_DIR"
+    CONFIG_FILE="$CONFIG_DIR/config.ghostty"
+    echo "background-opacity = 1.0" > "$CONFIG_FILE"
 fi
+
+if grep -Eq '^[[:space:]]*background-opacity[[:space:]]*=[[:space:]]*1(\.0+)?[[:space:]]*$' "$CONFIG_FILE"; then
+    sed -i -E 's/^[[:space:]]*background-opacity[[:space:]]*=.*/background-opacity = 0.9/' "$CONFIG_FILE"
+elif grep -Eq '^[[:space:]]*background-opacity[[:space:]]*=' "$CONFIG_FILE"; then
+    sed -i -E 's/^[[:space:]]*background-opacity[[:space:]]*=.*/background-opacity = 1.0/' "$CONFIG_FILE"
+else
+    echo "background-opacity = 0.9" >> "$CONFIG_FILE"
+fi
+
+pkill -USR2 -x ghostty >/dev/null 2>&1 || true

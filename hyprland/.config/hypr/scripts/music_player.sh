@@ -2,8 +2,8 @@
 
 # Configuration
 SESSION_NAME="music"
-WINDOW_CLASS="music_player"
-TERMINAL="alacritty"
+WINDOW_CLASS="music.player"
+TERMINAL="ghostty"
 
 # Check if the terminal window with class "music_player" is running
 if hyprctl clients | grep -q "class: $WINDOW_CLASS"; then
@@ -28,7 +28,7 @@ else
     fi
     
     # Start the terminal and attach to the tmux session
-    $TERMINAL --class "$WINDOW_CLASS" -e tmux attach-session -t "$SESSION_NAME" &
+    "$TERMINAL" --class="$WINDOW_CLASS" -e tmux attach-session -t "$SESSION_NAME" &
     
     # AGGRESSIVE RESIZE LOOP:
     # Terminal resizing during startup often breaks tmux pane proportions.

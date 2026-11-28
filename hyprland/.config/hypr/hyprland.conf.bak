@@ -1,9 +1,0 @@
-source = $HOME/.config/hypr/local.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/programs.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/autostart.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/env.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/appearance.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/window_rules.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/input.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/keybindings.conf
-source = $HOME/.dotfiles/hyprland/.config/hypr/theming.conf

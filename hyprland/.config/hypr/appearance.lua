@@ -132,7 +132,7 @@ hl.animation({
 hl.config({
     general = {
         gaps_in = 4,
-        gaps_out = 9,
+        gaps_out = 12,
         border_size = 2,
         -- https://wiki.hypr.land/Configuring/Variables/#variable-types for info about colors
         col = {
@@ -161,10 +161,21 @@ hl.config({
         -- https://wiki.hypr.land/Configuring/Variables/#blur
         blur = {
             enabled = true,
-            size = 6,
+            size = 2,
             passes = 2,
             vibrancy = 0.1696,
+            variant = "kawase",
+            -- glass = {
+            --     refraction = 20,
+            --     size = 100,
+            -- }
         },
+        wobble = {
+            enabled = true,
+            stiffness = 700,
+            damping = 30,
+            mass = 0.2,
+        }
     },
     -- https://wiki.hypr.land/Configuring/Variables/#animations
     animations = {
