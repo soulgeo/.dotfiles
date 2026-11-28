@@ -5,8 +5,7 @@ return {
   config = function()
     require("gruber-darker").setup({
     })
-    
-    -- Manually force transparency for Gruber Darker
+
     local function apply_transparency()
       if vim.g.colors_name == "gruber-darker" then
         vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
@@ -22,7 +21,7 @@ return {
         pattern = "gruber-darker",
         callback = apply_transparency,
     })
-    
+
     -- Apply immediately if already loaded
     apply_transparency()
   end,

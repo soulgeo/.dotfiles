@@ -7,7 +7,10 @@ local servers = {
     "emmet_ls",
     "tailwindcss",
     "bashls",
-    "clangd"
+    "clangd",
+    "intelephense",
+    "roslyn_ls",
+    "qmlls",
 }
 
 return servers

@@ -8,11 +8,20 @@ local default_servers = {
     "eslint",
     "tailwindcss",
     "bashls",
-    "clangd"
+    "intelephense",
 }
 
 -- lsps with default config
 vim.lsp.enable(default_servers)
+
+vim.lsp.config("clangd", {
+    capabilities = capabilities,
+    cmd = {
+        "clangd",
+        "--fallback-style={BasedOnStyle: Google, IndentWidth: 4, NamespaceIndentation: All}",
+    },
+})
+vim.lsp.enable("clangd")
 
 vim.lsp.config("html", {
     cmd = { "vscode-html-language-server", "--stdio" }, -- Mason installs this executable
@@ -137,3 +146,30 @@ vim.lsp.config("emmet_ls", {
     },
 })
 vim.lsp.enable("emmet_ls")
+
+vim.lsp.config("qmlls", {
+    cmd = { '/usr/bin/qmlls6', '-I', '/usr/lib/qt6/qml' },
+    capabilities = capabilities,
+    handlers = {
+        ["textDocument/publishDiagnostics"] = function(err, result, ctx, _)
+            if result and result.diagnostics then
+                result.diagnostics = vim.tbl_filter(function(d)
+                    if
+                        d.message
+                        and (
+                            d.message:find("isTypeOpaque")
+                            or d.message:find("script bindings")
+                            or d.message:find("import")
+                            or d.message:find("uncreatable-type")
+                        )
+                    then
+                        return false
+                    end
+                    return true
+                end, result.diagnostics)
+            end
+            vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
+        end,
+    },
+})
+vim.lsp.enable("qmlls")

@@ -48,7 +48,7 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 
 -- 2 space indentation for web filetypes
 vim.api.nvim_create_autocmd("FileType", {
-    pattern = { "javascript", "javascriptreact", "typescript", "typescriptreact", "dart" },
+    pattern = { "javascript", "javascriptreact", "typescript", "typescriptreact", "dart", "json" },
     callback = function()
         vim.opt_local.shiftwidth = 2
         vim.opt_local.tabstop = 2
@@ -56,9 +56,20 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "cpp" },
+    callback = function()
+        vim.opt_local.shiftwidth = 4
+        vim.opt_local.tabstop = 4
+        vim.opt_local.softtabstop = 4
+        vim.opt_local.cinoptions = "Ns"
+    end,
+})
+
 vim.env.DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 
 vim.treesitter.language.register("mermaid", "mermaid")
+vim.treesitter.language.register("qmljs", { "qml" })
 
 vim.filetype.add({
     extension = {
@@ -66,3 +77,24 @@ vim.filetype.add({
         cshtml = "razor",
     },
 })
+
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "markdown",
+    callback = function()
+        vim.opt_local.conceallevel = 2
+    end,
+})
+--
+-- vim.api.nvim_create_autocmd("FileType", {
+--     pattern = "qml",
+--     callback = function()
+--         -- Set filetype option to load vim's built-in qml indent rules
+--         vim.bo.indentexpr = "GetQmlIndent()"
+--         vim.opt_local.autoindent = true
+--         vim.opt_local.smartindent = true
+--         vim.opt_local.tabstop = 4
+--         vim.opt_local.shiftwidth = 4
+--         vim.opt_local.expandtab = true
+--         vim.opt_local.indentkeys = "0{,0},:,0#,!^F,o,O,e"
+--     end,
+-- })

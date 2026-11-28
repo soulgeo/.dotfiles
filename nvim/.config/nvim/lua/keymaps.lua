@@ -58,3 +58,6 @@ vim.keymap.set("n", "<leader>sh", ":split<CR>", { noremap = true, silent = true 
 -- Navigate buffers
 vim.keymap.set('n', 'H', ':bprevious<CR>', { desc = 'Prev buffer', noremap = true, silent = true })
 vim.keymap.set('n', 'L', ':bnext<CR>', { desc = 'Next buffer', noremap = true, silent = true })
+
+-- Obsidian
+vim.keymap.set("n", "<leader>gb", ":ObsidianBacklinks<CR>", { desc = "Obsidian: Show Backlinks" })

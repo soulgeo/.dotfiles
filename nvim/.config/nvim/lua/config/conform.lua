@@ -4,6 +4,7 @@ local options = {
         python = { "isort", "black" },
         go = { "gofumpt", "golines" },
         dart = { "dart_format" },
+        qml = { "qmlformat" },
         -- Note: JavaScript, JSON, HTML, etc., are handled by the loop below
     },
 
