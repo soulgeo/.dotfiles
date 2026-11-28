@@ -13,6 +13,8 @@ Item {
 
     property string themeSearchText: ""
     readonly property int sectionHeaderHeight: 32
+    readonly property int cardHeight: 88
+    readonly property int scrollMargin: 8
 
     property var filteredThemes: []
     property var darkThemes: []
@@ -21,7 +23,10 @@ Item {
     property bool darkExpanded: Theme.mode === "dark"
     property bool lightExpanded: Theme.mode === "light"
 
-    property int selectedThemeIndex: 0
+    // Selection state: selectedIndex === -1 targets the section header itself.
+    property string selectedSection: "dark"
+    property int selectedIndex: 0
+    property int preferredColumn: 0
 
     readonly property int themeColumns: 3
 
@@ -35,6 +40,8 @@ Item {
     function reset() {
         searchBar.clear();
         root.themeSearchText = "";
+        root.darkExpanded = Theme.mode === "dark";
+        root.lightExpanded = Theme.mode === "light";
         root.updateFilteredThemes(true);
     }
 
@@ -42,42 +49,135 @@ Item {
         root.updateFilteredThemes(true);
     }
 
-    function onClosed() {}
+    function onClosed() {
+        scrollAnim.stop();
+    }
+
+    function isSearching() {
+        return (root.themeSearchText || "").trim().length > 0;
+    }
+
+    function themesForSection(section) {
+        return section === "dark" ? root.darkThemes : root.lightThemes;
+    }
+
+    function isSectionVisible(section) {
+        if (root.isSearching()) {
+            return root.themesForSection(section).length > 0;
+        }
+        return true;
+    }
+
+    function isSectionExpanded(section) {
+        if (root.isSearching()) {
+            return root.themesForSection(section).length > 0;
+        }
+        return section === "dark" ? root.darkExpanded : root.lightExpanded;
+    }
+
+    function isSectionGridActive(section) {
+        return root.isSectionVisible(section) &&
+            root.isSectionExpanded(section) &&
+            root.themesForSection(section).length > 0;
+    }
+
+    function setSectionExpanded(section, expanded) {
+        if (section === "dark") {
+            root.darkExpanded = expanded;
+        } else {
+            root.lightExpanded = expanded;
+        }
+    }
+
+    function rowTargetIndex(section, row, col) {
+        const count = root.themesForSection(section).length;
+        if (count === 0) return -1;
+        const rowStart = row * root.themeColumns;
+        if (rowStart >= count) return count - 1;
+        const rowEnd = Math.min(count - 1, rowStart + root.themeColumns - 1);
+        return rowStart + Math.min(Math.max(0, col), rowEnd - rowStart);
+    }
+
+    function lastRowIndex(section) {
+        const count = root.themesForSection(section).length;
+        if (count === 0) return -1;
+        return Math.floor((count - 1) / root.themeColumns);
+    }
 
     function handleNormalKey(event) {
         if (event.key === Qt.Key_H || event.key === Qt.Key_Left) {
-            root.navigateThemeGrid(-1);
+            root.moveHorizontal(-1, false);
             event.accepted = true;
         } else if (event.key === Qt.Key_L || event.key === Qt.Key_Right) {
-            root.navigateThemeGrid(1);
+            root.moveHorizontal(1, false);
             event.accepted = true;
         } else if (event.key === Qt.Key_J || event.key === Qt.Key_Down) {
-            root.navigateThemeGrid(root.themeColumns);
+            root.moveVertical(1);
             event.accepted = true;
         } else if (event.key === Qt.Key_K || event.key === Qt.Key_Up) {
-            root.navigateThemeGrid(-root.themeColumns);
+            root.moveVertical(-1);
             event.accepted = true;
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-            root.applySelectedTheme();
+            root.activateSelection();
             event.accepted = true;
         }
     }
 
-    function positionSelectedTheme() {
-        if (root.selectedThemeIndex < 0 ||
-            root.selectedThemeIndex >= root.filteredThemes.length)
+    function ensureSelectionVisible(snap, peekFirstRow) {
+        if (root.filteredThemes.length === 0 && !root.isSectionVisible("dark") && !root.isSectionVisible("light")) {
             return;
+        }
 
-        const selected = root.filteredThemes[root.selectedThemeIndex];
+        const viewH = themeFlickable.height;
+        if (viewH <= 0) return;
 
-        if (selected.mode === "dark") {
-            const idx = root.darkThemes.findIndex(t => t.id === selected.id);
-            if (idx >= 0)
-                darkThemeGridView.positionViewAtIndex(idx, GridView.Contain);
-        } else if (selected.mode === "light") {
-            const idx = root.lightThemes.findIndex(t => t.id === selected.id);
-            if (idx >= 0)
-                lightThemeGridView.positionViewAtIndex(idx, GridView.Contain);
+        const sectionItem = sectionsRepeater.itemAt(root.selectedSection === "dark" ? 0 : 1);
+        if (!sectionItem || !sectionItem.visible) return;
+
+        let itemTop = 0;
+        let itemBottom = 0;
+
+        if (root.selectedIndex < 0) {
+            itemTop = sectionItem.y + sectionItem.headerItem.y;
+            itemBottom = itemTop + sectionItem.headerItem.height;
+            if (peekFirstRow && sectionItem.gridActive) {
+                itemBottom = Math.max(
+                    itemBottom,
+                    sectionItem.y + sectionItem.gridItem.y + sectionItem.gridItem.cellHeight
+                );
+            }
+        } else {
+            const themes = root.themesForSection(root.selectedSection);
+            if (root.selectedIndex >= themes.length || !sectionItem.gridActive) return;
+            const row = Math.floor(root.selectedIndex / root.themeColumns);
+            itemTop = sectionItem.y + sectionItem.gridItem.y + row * sectionItem.gridItem.cellHeight;
+            itemBottom = itemTop + sectionItem.gridItem.cellHeight;
+        }
+
+        const maxY = Math.max(0, themeFlickable.contentHeight - viewH);
+        const baseY = (!snap && scrollAnim.running) ? scrollAnim.to : themeFlickable.contentY;
+        const margin = root.scrollMargin;
+
+        let nextY = baseY;
+        if (itemBottom > baseY + viewH - margin) {
+            nextY = itemBottom - viewH + margin;
+        } else if (itemTop < baseY + margin) {
+            nextY = itemTop - margin;
+        }
+
+        if (root.selectedSection === "dark" && (root.selectedIndex < 0 || (root.isSearching() && Math.floor(root.selectedIndex / root.themeColumns) === 0))) {
+            nextY = 0;
+        }
+
+        nextY = Math.max(0, Math.min(maxY, nextY));
+
+        if (snap) {
+            scrollAnim.stop();
+            themeFlickable.contentY = nextY;
+        } else if (Math.abs(nextY - themeFlickable.contentY) > 0.5) {
+            scrollAnim.stop();
+            scrollAnim.to = nextY;
+            scrollAnim.start();
         }
     }
 
@@ -96,48 +196,156 @@ Item {
             }
         }
 
-        root.darkThemes = results.filter(
-            t => t.mode === "dark"
-        );
-
-        root.lightThemes = results.filter(
-            t => t.mode === "light"
-        );
-
+        root.darkThemes = results.filter(t => t.mode === "dark");
+        root.lightThemes = results.filter(t => t.mode === "light");
         root.filteredThemes = root.darkThemes.concat(root.lightThemes);
 
         if (results.length === 0) {
-            root.selectedThemeIndex = 0;
+            root.selectedSection = "dark";
+            root.selectedIndex = -1;
+            root.preferredColumn = 0;
             return;
         }
 
         if (selectCurrent) {
-            const activeIdx = results.findIndex(t => t.id === Theme.currentTheme);
-            root.selectedThemeIndex = activeIdx >= 0 ? activeIdx : 0;
-        } else {
-            root.selectedThemeIndex = 0;
+            const darkIdx = root.darkThemes.findIndex(t => t.id === Theme.currentTheme);
+            if (darkIdx >= 0) {
+                if (!root.isSearching()) root.darkExpanded = true;
+                root.selectedSection = "dark";
+                root.selectedIndex = darkIdx;
+                root.preferredColumn = darkIdx % root.themeColumns;
+                Qt.callLater(() => root.ensureSelectionVisible(true, false));
+                return;
+            }
+
+            const lightIdx = root.lightThemes.findIndex(t => t.id === Theme.currentTheme);
+            if (lightIdx >= 0) {
+                if (!root.isSearching()) root.lightExpanded = true;
+                root.selectedSection = "light";
+                root.selectedIndex = lightIdx;
+                root.preferredColumn = lightIdx % root.themeColumns;
+                Qt.callLater(() => root.ensureSelectionVisible(true, false));
+                return;
+            }
         }
 
-        root.positionSelectedTheme();
-    }
-
-    function navigateThemeGrid(delta) {
-        const count = root.filteredThemes.length;
-        if (count === 0) return;
-
-        const nextIdx = Math.max(0, Math.min(count - 1, root.selectedThemeIndex + delta));
-        if (nextIdx === root.selectedThemeIndex) return;
-
-        root.selectedThemeIndex = nextIdx;
-        root.positionSelectedTheme();
-    }
-
-    function toggleSection(section) {
-        if (section === "dark") {
-            root.darkExpanded = !root.darkExpanded;
+        if (root.isSectionGridActive("dark")) {
+            root.selectedSection = "dark";
+            root.selectedIndex = 0;
+            root.preferredColumn = 0;
+        } else if (root.isSectionGridActive("light")) {
+            root.selectedSection = "light";
+            root.selectedIndex = 0;
+            root.preferredColumn = 0;
         } else {
-            root.lightExpanded = !root.lightExpanded;
+            root.selectedSection = root.isSectionVisible("dark") ? "dark" : "light";
+            root.selectedIndex = -1;
+            root.preferredColumn = 0;
         }
+
+        Qt.callLater(() => root.ensureSelectionVisible(true, false));
+    }
+
+    function moveHorizontal(delta, fromInsertMode) {
+        if (root.filteredThemes.length === 0) return false;
+
+        if (root.selectedIndex < 0) {
+            if (root.isSearching() || fromInsertMode) return false;
+
+            if (delta < 0 && root.isSectionExpanded(root.selectedSection)) {
+                root.setSectionExpanded(root.selectedSection, false);
+                Qt.callLater(() => root.ensureSelectionVisible(false, false));
+            } else if (delta > 0 && !root.isSectionExpanded(root.selectedSection)) {
+                root.setSectionExpanded(root.selectedSection, true);
+                Qt.callLater(() => root.ensureSelectionVisible(false, true));
+            }
+            return true;
+        }
+
+        const themes = root.themesForSection(root.selectedSection);
+        const nextIdx = root.selectedIndex + delta;
+        if (nextIdx >= 0 && nextIdx < themes.length) {
+            root.selectedIndex = nextIdx;
+            root.preferredColumn = nextIdx % root.themeColumns;
+            root.ensureSelectionVisible(false, false);
+        }
+        return true;
+    }
+
+    function moveVertical(deltaRow) {
+        if (!root.isSectionVisible("dark") && !root.isSectionVisible("light")) return;
+
+        const sec = root.selectedSection;
+
+        if (deltaRow > 0) {
+            if (root.selectedIndex < 0) {
+                if (root.isSectionGridActive(sec)) {
+                    root.selectedIndex = root.rowTargetIndex(sec, 0, root.preferredColumn);
+                } else if (sec === "dark" && root.isSectionVisible("light")) {
+                    root.selectedSection = "light";
+                    root.selectedIndex = -1;
+                }
+            } else {
+                const row = Math.floor(root.selectedIndex / root.themeColumns);
+                const lastRow = root.lastRowIndex(sec);
+                if (row < lastRow) {
+                    root.selectedIndex = root.rowTargetIndex(sec, row + 1, root.preferredColumn);
+                } else if (sec === "dark" && root.isSectionVisible("light")) {
+                    root.selectedSection = "light";
+                    root.selectedIndex = root.isSearching()
+                        ? root.rowTargetIndex("light", 0, root.preferredColumn)
+                        : -1;
+                }
+            }
+        } else if (deltaRow < 0) {
+            if (root.selectedIndex < 0) {
+                if (sec === "light") {
+                    if (root.isSectionGridActive("dark")) {
+                        root.selectedSection = "dark";
+                        root.selectedIndex = root.rowTargetIndex("dark", root.lastRowIndex("dark"), root.preferredColumn);
+                    } else if (root.isSectionVisible("dark")) {
+                        root.selectedSection = "dark";
+                        root.selectedIndex = -1;
+                    }
+                }
+            } else {
+                const row = Math.floor(root.selectedIndex / root.themeColumns);
+                if (row > 0) {
+                    root.selectedIndex = root.rowTargetIndex(sec, row - 1, root.preferredColumn);
+                } else if (root.isSearching()) {
+                    if (sec === "light" && root.isSectionGridActive("dark")) {
+                        root.selectedSection = "dark";
+                        root.selectedIndex = root.rowTargetIndex("dark", root.lastRowIndex("dark"), root.preferredColumn);
+                    }
+                } else {
+                    root.selectedIndex = -1;
+                }
+            }
+        }
+
+        root.ensureSelectionVisible(false, false);
+    }
+
+    function selectCard(section, index) {
+        const themes = root.themesForSection(section);
+        if (index < 0 || index >= themes.length) return;
+        root.selectedSection = section;
+        root.selectedIndex = index;
+        root.preferredColumn = index % root.themeColumns;
+    }
+
+    function toggleSection(section, focusHeader) {
+        if (root.isSearching()) return;
+
+        const nextExpanded = !root.isSectionExpanded(section);
+        root.setSectionExpanded(section, nextExpanded);
+
+        if (focusHeader || (!nextExpanded && root.selectedSection === section && root.selectedIndex >= 0)) {
+            root.selectedSection = section;
+            root.selectedIndex = -1;
+        }
+
+        Qt.callLater(() => root.ensureSelectionVisible(false, nextExpanded));
     }
 
     function selectTheme(themeId) {
@@ -152,18 +360,27 @@ Item {
         themeSwitchProc.running = true;
     }
 
-    function applySelectedTheme() {
-        if (root.selectedThemeIndex < 0 || root.selectedThemeIndex >= root.filteredThemes.length) return;
-        const chosen = root.filteredThemes[root.selectedThemeIndex];
-        if (chosen && chosen.id) {
-            root.selectTheme(chosen.id);
+    function activateSelection() {
+        if (root.selectedIndex < 0) {
+            if (!root.isSearching() && root.isSectionVisible(root.selectedSection)) {
+                root.toggleSection(root.selectedSection, true);
+            }
+            return;
+        }
+
+        const themes = root.themesForSection(root.selectedSection);
+        if (root.selectedIndex >= 0 && root.selectedIndex < themes.length) {
+            const chosen = themes[root.selectedIndex];
+            if (chosen && chosen.id) {
+                root.selectTheme(chosen.id);
+            }
         }
     }
 
     Connections {
         target: Theme
         function onThemeCatalogChanged() {
-            root.updateFilteredThemes(root.themeSearchText === "");
+            root.updateFilteredThemes(!root.isSearching());
         }
     }
 
@@ -193,21 +410,19 @@ Item {
         onNormalModeRequested: root.normalModeRequested()
         onTextChanged: {
             root.themeSearchText = text;
-            root.updateFilteredThemes(false);
+            root.updateFilteredThemes(!root.isSearching());
         }
-        onSubmitted: root.applySelectedTheme()
+        onSubmitted: root.activateSelection()
         onNavigationKeyPressed: (event) => {
             if (event.key === Qt.Key_Left) {
-                root.navigateThemeGrid(-1);
-                event.accepted = true;
+                event.accepted = root.moveHorizontal(-1, true);
             } else if (event.key === Qt.Key_Right) {
-                root.navigateThemeGrid(1);
-                event.accepted = true;
+                event.accepted = root.moveHorizontal(1, true);
             } else if (event.key === Qt.Key_Down) {
-                root.navigateThemeGrid(root.themeColumns);
+                root.moveVertical(1);
                 event.accepted = true;
             } else if (event.key === Qt.Key_Up) {
-                root.navigateThemeGrid(-root.themeColumns);
+                root.moveVertical(-1);
                 event.accepted = true;
             }
         }
@@ -228,97 +443,64 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        NumberAnimation {
+            id: scrollAnim
+            target: themeFlickable
+            property: "contentY"
+            duration: 160
+            easing.type: Easing.OutCubic
+        }
+
+        onFlickStarted: scrollAnim.stop()
+
+        onContentHeightChanged: {
+            const maxY = Math.max(0, contentHeight - height);
+            if (contentY > maxY) {
+                scrollAnim.stop();
+                contentY = maxY;
+            }
+        }
+
         ColumnLayout {
             id: contentColumn
 
             width: themeFlickable.width
             spacing: 12
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                color: Theme.bg2
-                z: 1
+            Repeater {
+                id: sectionsRepeater
+                model: ["dark", "light"]
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
+                delegate: ColumnLayout {
+                    id: sectionRoot
 
-                    Text {
-                        text: "Dark"
-                        font.family: "JetBrainsMono Nerd Font Propo"
-                        font.pixelSize: 12
-                        font.weight: Font.DemiBold
-                        color: Theme.fg
-                        Layout.fillWidth: true
-                    }
+                    required property string modelData
 
-                    Text {
-                        text: root.darkThemes.length
-                        font.pixelSize: 10
-                        color: Theme.grey
-                    }
+                    readonly property string sectionKey: modelData
+                    readonly property string title: sectionKey === "dark" ? "Dark" : "Light"
+                    readonly property var themes: root.themesForSection(sectionKey)
+                    readonly property bool expanded: root.isSectionExpanded(sectionKey)
+                    readonly property bool sectionVisible: root.isSectionVisible(sectionKey)
+                    readonly property bool headerSelected: root.selectedSection === sectionKey && root.selectedIndex === -1 && !root.isSearching()
+                    readonly property int selectedCardIndex: root.selectedSection === sectionKey ? root.selectedIndex : -1
+                    readonly property bool gridActive: sectionVisible && expanded && themes.length > 0
 
-                    Text {
-                        text: root.darkExpanded ? "󰅀" : "󰅂"
-                        font.pixelSize: 14
-                        color: Theme.grey
-                    }
-                }
+                    readonly property alias headerItem: sectionHeader
+                    readonly property alias gridItem: themeGridView
 
-                MouseArea {
-                    anchors.fill: parent
-                    z: 10
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.toggleSection("dark")
-                    }
-                }
-            }
-
-            GridView {
-                id: darkThemeGridView
-                Layout.fillWidth: true
-                Layout.preferredHeight: root.darkExpanded
-                    ? Math.ceil(root.darkThemes.length / root.themeColumns) * 88
-                    : 0
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-
-                cellWidth: Math.floor(width / root.themeColumns)
-                cellHeight: 88
-
-                model: root.darkThemes
-
-                delegate: Item {
-                    width: darkThemeGridView.cellWidth
-                    height: darkThemeGridView.cellHeight
-
-                    readonly property int globalThemeIndex:
-                        root.filteredThemes.findIndex(t => t.id === modelData.id)
-
-                    readonly property bool isSelected:
-                        root.selectedThemeIndex === globalThemeIndex
-                    readonly property bool isActiveTheme: Theme.currentTheme === modelData.id
-                    readonly property var c: modelData.colors || {}
-                    readonly property var swatchColors: [
-                        c.red || Theme.red,
-                        c.orange || Theme.orange,
-                        c.yellow || Theme.yellow,
-                        c.green || Theme.green,
-                        c.blue || Theme.blue,
-                        c.purple || Theme.purple
-                    ]
+                    Layout.fillWidth: true
+                    visible: sectionVisible
+                    spacing: gridActive ? 12 : 0
 
                     Rectangle {
-                        id: darkThemeCard
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        radius: 6
-                        color: c.bg || Theme.bg2
-                        border.width: isSelected ? 2 : 1
-                        border.color: isSelected ? Theme.fg : Theme.bg2
+                        id: sectionHeader
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: root.sectionHeaderHeight
+                        color: Theme.bg2
+                        border.width: sectionRoot.headerSelected ? 2 : 1
+                        border.color: sectionRoot.headerSelected ? Theme.fg : "transparent"
+                        z: 1
 
                         Behavior on border.color {
                             ColorAnimation {
@@ -326,262 +508,198 @@ Item {
                             }
                         }
 
-                        // Top-right dot indicator for the currently active theme
-                        Rectangle {
-                            width: 6
-                            height: 6
-                            radius: 3
-                            anchors.top: parent.top
-                            anchors.right: parent.right
-                            anchors.topMargin: 6
-                            anchors.rightMargin: 6
-                            color: c.accent || Theme.accent
-                            visible: isActiveTheme
-                        }
-
-                        ColumnLayout {
+                        RowLayout {
                             anchors.fill: parent
-                            anchors.margins: 8
-                            spacing: 8
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
 
-                            // Centered row of 6 color palette circles
-                            Row {
-                                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                                Layout.topMargin: 6
-                                spacing: 5
+                            Text {
+                                text: sectionRoot.title
+                                font.family: "JetBrainsMono Nerd Font Propo"
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                color: (sectionRoot.headerSelected || headerMouse.containsMouse) ? Theme.fg : Theme.grey
+                                Layout.fillWidth: true
 
-                                Repeater {
-                                    model: swatchColors
-
-                                    delegate: Rectangle {
-                                        width: 10
-                                        height: 10
-                                        radius: 5
-                                        color: modelData
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 120
                                     }
                                 }
                             }
 
-                            // Theme Name
                             Text {
-                                text: modelData.name || modelData.id || ""
-                                font.family: "JetBrainsMono Nerd Font Propo"
-                                font.pixelSize: 11
-                                font.weight: (isSelected || isActiveTheme) ? Font.DemiBold : Font.Normal
-                                color: isSelected
-                                    ? (c.fg || Theme.fg)
-                                    : (c.grey || Theme.grey)
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
+                                text: sectionRoot.themes.length
+                                font.pixelSize: 10
+                                color: Theme.grey
+                            }
+
+                            Text {
+                                text: sectionRoot.expanded ? "󰅀" : "󰅂"
+                                font.pixelSize: 14
+                                color: (sectionRoot.headerSelected || headerMouse.containsMouse) ? Theme.fg : Theme.grey
                             }
                         }
 
                         MouseArea {
+                            id: headerMouse
                             anchors.fill: parent
+                            z: 10
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onEntered: {
-                                root.selectedThemeIndex = globalThemeIndex;
-                            }
-                            onClicked: {
-                                root.selectedThemeIndex = globalThemeIndex;
-                                root.selectTheme(modelData.id);
-                            }
+                            onClicked: root.toggleSection(sectionRoot.sectionKey, true)
                         }
                     }
-                }
 
+                    GridView {
+                        id: themeGridView
 
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                color: Theme.bg2
-                z: 1
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-
-                    Text {
-                        text: "Light"
-                        font.family: "JetBrainsMono Nerd Font Propo"
-                        font.pixelSize: 12
-                        font.weight: Font.DemiBold
-                        color: Theme.fg
                         Layout.fillWidth: true
-                    }
+                        Layout.preferredHeight: sectionRoot.gridActive
+                            ? Math.ceil(sectionRoot.themes.length / root.themeColumns) * root.cardHeight
+                            : 0
+                        visible: sectionRoot.gridActive
+                        interactive: false
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
 
-                    Text {
-                        text: root.lightThemes.length
-                        font.pixelSize: 10
-                        color: Theme.grey
-                    }
+                        cellWidth: Math.floor(width / root.themeColumns)
+                        cellHeight: root.cardHeight
 
-                    Text {
-                        text: root.lightExpanded ? "󰅀" : "󰅂"
-                        font.pixelSize: 14
-                        color: Theme.grey
-                    }
-                }
+                        model: sectionRoot.themes
 
-                MouseArea {
-                    anchors.fill: parent
-                    z: 10
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.toggleSection("light")
-                    }
-                }
-            }
+                        delegate: Item {
+                            id: cardDelegate
 
-            GridView {
-                id: lightThemeGridView
-                Layout.fillWidth: true
-                Layout.preferredHeight: root.lightExpanded
-                    ? Math.ceil(root.lightThemes.length / root.themeColumns) * 88
-                    : 0
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
+                            required property var modelData
+                            required property int index
 
-                cellWidth: Math.floor(width / root.themeColumns)
-                cellHeight: 88
+                            width: themeGridView.cellWidth
+                            height: themeGridView.cellHeight
 
-                model: root.lightThemes
+                            readonly property bool isSelected: sectionRoot.selectedCardIndex === index
+                            readonly property bool isActiveTheme: Theme.currentTheme === modelData.id
+                            readonly property var c: modelData.colors || {}
+                            readonly property var swatchColors: [
+                                c.red || Theme.red,
+                                c.orange || Theme.orange,
+                                c.yellow || Theme.yellow,
+                                c.green || Theme.green,
+                                c.blue || Theme.blue,
+                                c.purple || Theme.purple
+                            ]
 
-                delegate: Item {
-                    width: lightThemeGridView.cellWidth
-                    height: lightThemeGridView.cellHeight
+                            Rectangle {
+                                id: themeCard
+                                anchors.fill: parent
+                                anchors.margins: 4
+                                radius: 6
+                                color: c.bg || Theme.bg2
+                                border.width: cardDelegate.isSelected ? 2 : 1
+                                border.color: cardDelegate.isSelected ? Theme.fg : Theme.bg2
 
-                    readonly property int globalThemeIndex:
-                        root.filteredThemes.findIndex(t => t.id === modelData.id)
+                                Behavior on border.color {
+                                    ColorAnimation {
+                                        duration: 120
+                                    }
+                                }
 
-                    readonly property bool isSelected:
-                        root.selectedThemeIndex === globalThemeIndex
-                    readonly property bool isActiveTheme: Theme.currentTheme === modelData.id
-                    readonly property var c: modelData.colors || {}
-                    readonly property var swatchColors: [
-                        c.red || Theme.red,
-                        c.orange || Theme.orange,
-                        c.yellow || Theme.yellow,
-                        c.green || Theme.green,
-                        c.blue || Theme.blue,
-                        c.purple || Theme.purple
-                    ]
+                                // Top-right dot indicator for the currently active theme
+                                Rectangle {
+                                    width: 6
+                                    height: 6
+                                    radius: 3
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    anchors.topMargin: 6
+                                    anchors.rightMargin: 6
+                                    color: c.accent || Theme.accent
+                                    visible: cardDelegate.isActiveTheme
+                                }
 
-                    Rectangle {
-                        id: lightThemeCard
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        radius: 6
-                        color: c.bg || Theme.bg2
-                        border.width: isSelected ? 2 : 1
-                        border.color: isSelected ? Theme.fg : Theme.bg2
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 8
+                                    spacing: 8
 
-                        Behavior on border.color {
-                            ColorAnimation {
-                                duration: 120
-                            }
-                        }
+                                    // Centered row of 6 color palette circles
+                                    Row {
+                                        Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                                        Layout.topMargin: 6
+                                        spacing: 5
 
-                        // Top-right dot indicator for the currently active theme
-                        Rectangle {
-                            width: 6
-                            height: 6
-                            radius: 3
-                            anchors.top: parent.top
-                            anchors.right: parent.right
-                            anchors.topMargin: 6
-                            anchors.rightMargin: 6
-                            color: c.accent || Theme.accent
-                            visible: isActiveTheme
-                        }
+                                        Repeater {
+                                            model: cardDelegate.swatchColors
 
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: 8
-                            spacing: 8
+                                            delegate: Rectangle {
+                                                required property color modelData
+                                                width: 10
+                                                height: 10
+                                                radius: 5
+                                                color: modelData
+                                            }
+                                        }
+                                    }
 
-                            // Centered row of 6 color palette circles
-                            Row {
-                                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                                Layout.topMargin: 6
-                                spacing: 5
+                                    // Theme Name
+                                    Text {
+                                        text: cardDelegate.modelData.name || cardDelegate.modelData.id || ""
+                                        font.family: "JetBrainsMono Nerd Font Propo"
+                                        font.pixelSize: 11
+                                        font.weight: (cardDelegate.isSelected || cardDelegate.isActiveTheme) ? Font.DemiBold : Font.Normal
+                                        color: cardDelegate.isSelected
+                                            ? (cardDelegate.c.fg || Theme.fg)
+                                            : (cardDelegate.c.grey || Theme.grey)
+                                        horizontalAlignment: Text.AlignHCenter
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+                                }
 
-                                Repeater {
-                                    model: swatchColors
-
-                                    delegate: Rectangle {
-                                        width: 10
-                                        height: 10
-                                        radius: 5
-                                        color: modelData
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onEntered: root.selectCard(sectionRoot.sectionKey, cardDelegate.index)
+                                    onClicked: {
+                                        root.selectCard(sectionRoot.sectionKey, cardDelegate.index);
+                                        root.selectTheme(cardDelegate.modelData.id);
                                     }
                                 }
                             }
-
-                            // Theme Name
-                            Text {
-                                text: modelData.name || modelData.id || ""
-                                font.family: "JetBrainsMono Nerd Font Propo"
-                                font.pixelSize: 11
-                                font.weight: (isSelected || isActiveTheme) ? Font.DemiBold : Font.Normal
-                                color: isSelected
-                                    ? (c.fg || Theme.fg)
-                                    : (c.grey || Theme.grey)
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: {
-                                root.selectedThemeIndex = globalThemeIndex;
-                            }
-                            onClicked: {
-                                root.selectedThemeIndex = globalThemeIndex;
-                                root.selectTheme(modelData.id);
-                            }
                         }
                     }
                 }
             }
+        }
 
-            // Empty state when search yields no matches
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: root.filteredThemes.length === 0
+        // Empty state when search yields no matches
+        Item {
+            anchors.centerIn: parent
+            width: parent.width
+            height: 120
+            visible: root.filteredThemes.length === 0
 
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 8
+            ColumnLayout {
+                anchors.centerIn: parent
+                spacing: 8
 
-                    Text {
-                        text: "󰏘"
-                        font.family: "JetBrainsMono Nerd Font Propo"
-                        font.pixelSize: 28
-                        color: Theme.grey
-                        Layout.alignment: Qt.AlignHCenter
-                    }
+                Text {
+                    text: "󰏘"
+                    font.family: "JetBrainsMono Nerd Font Propo"
+                    font.pixelSize: 28
+                    color: Theme.grey
+                    Layout.alignment: Qt.AlignHCenter
+                }
 
-                    Text {
-                        text: "No themes found"
-                        font.family: "JetBrainsMono Nerd Font Propo"
-                        font.pixelSize: 13
-                        color: Theme.grey
-                        Layout.alignment: Qt.AlignHCenter
-                    }
+                Text {
+                    text: "No themes found"
+                    font.family: "JetBrainsMono Nerd Font Propo"
+                    font.pixelSize: 13
+                    color: Theme.grey
+                    Layout.alignment: Qt.AlignHCenter
                 }
             }
-
         }
     }
 }
