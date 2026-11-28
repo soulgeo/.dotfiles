@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import "../components"
-import "../theme"
+import "../themes"
 
 ColumnLayout {
     id: volumeRoot

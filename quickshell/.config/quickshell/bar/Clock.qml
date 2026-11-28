@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import "../theme"
+import "../themes"
 
 Text {
     id: root

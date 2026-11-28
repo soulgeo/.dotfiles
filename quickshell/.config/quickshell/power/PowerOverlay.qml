@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import "../common"
 import "../components"
-import "../theme"
+import "../themes"
 
 BaseOverlay {
     id: root
@@ -15,16 +15,16 @@ BaseOverlay {
     property int selectedIndex: 0
 
     readonly property int barWidth: 3
-    readonly property int barHeight: 14
-    readonly property int stretchedHeight: 28
+    readonly property int barHeight: 10
+    readonly property int stretchedHeight: 30
     readonly property int halfDuration: 80
 
     readonly property var actions: [
-        { label: "Shutdown", icon: "󰐥", color: Theme.accent, action: () => poweroffProc.running = true },
-        { label: "Reboot", icon: "󰜉", color: Theme.success, action: () => rebootProc.running = true },
-        { label: "Suspend", icon: "󰤄", color: Theme.warning_alt, action: () => suspendProc.running = true },
-        { label: "Lock", icon: "", color: Theme.info, action: () => lockProc.running = true },
-        { label: "Logout", icon: "󰗽", color: Theme.warning, action: () => logoutProc.running = true }
+        { label: "Shutdown", icon: "󰐥", color: Theme.red, action: () => poweroffProc.running = true },
+        { label: "Reboot", icon: "󰜉", color: Theme.green, action: () => rebootProc.running = true },
+        { label: "Suspend", icon: "󰤄", color: Theme.yellow, action: () => suspendProc.running = true },
+        { label: "Lock", icon: "", color: Theme.blue, action: () => lockProc.running = true },
+        { label: "Logout", icon: "󰗽", color: Theme.orange, action: () => logoutProc.running = true }
     ]
 
     function indicatorYForIndex(idx) {

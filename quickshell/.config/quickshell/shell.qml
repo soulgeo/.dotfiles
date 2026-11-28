@@ -20,27 +20,83 @@ Scope {
         root.closeOverlays();
     }
 
-    function toggleOverlay(name) {
-        root.activeOverlay = (root.activeOverlay === name) ? "" : name
+    function toggleOverlay(name: string): void {
+        root.activeOverlay = (root.activeOverlay === name) ? "" : name;
     }
 
-    function closeOverlays() {
-        root.activeOverlay = ""
+    function closeOverlays(): void {
+        root.activeOverlay = "";
+    }
+
+    function openLauncherTab(tabIndex: int): void {
+        if (tabIndex < 0) return;
+
+        const isAlreadyOpen = (root.activeOverlay === "launcher");
+
+        if (isAlreadyOpen && launcherOverlay.activeTab === tabIndex) {
+            root.closeOverlays();
+            return;
+        }
+
+        if (!isAlreadyOpen) {
+            launcherOverlay.activeTab = tabIndex;
+            root.activeOverlay = "launcher";
+        }
+
+        launcherOverlay.switchTab(tabIndex);
+        Qt.callLater(() => {
+            launcherOverlay.syncTabIndicator(!isAlreadyOpen);
+            if (tabIndex === 0) {
+                launcherOverlay.syncIndicator(!isAlreadyOpen);
+            }
+        });
     }
 
     // Expose IPC endpoints for external control (CLI, Hyprland binds, scripts)
     IpcHandler {
         target: "overlay"
 
-        function toggle(name: string) {
+        function toggle(name: string): void {
+            const key = (name || "").toLowerCase();
+            if (key === "themes" || key === "theme") {
+                root.openLauncherTab(1);
+                return;
+            }
+            if (key === "wallpapers" || key === "wallpaper") {
+                root.openLauncherTab(2);
+                return;
+            }
+            if (key === "launcher" || key === "apps") {
+                root.openLauncherTab(0);
+                return;
+            }
             root.toggleOverlay(name);
         }
 
-        function open(name: string) {
+        function open(name: string): void {
+            const key = (name || "").toLowerCase();
+            if (key === "themes" || key === "theme") {
+                launcherOverlay.activeTab = 1;
+                root.activeOverlay = "launcher";
+                launcherOverlay.switchTab(1);
+                return;
+            }
+            if (key === "wallpapers" || key === "wallpaper") {
+                launcherOverlay.activeTab = 2;
+                root.activeOverlay = "launcher";
+                launcherOverlay.switchTab(2);
+                return;
+            }
+            if (key === "launcher" || key === "apps") {
+                launcherOverlay.activeTab = 0;
+                root.activeOverlay = "launcher";
+                launcherOverlay.switchTab(0);
+                return;
+            }
             root.activeOverlay = name;
         }
 
-        function close() {
+        function close(): void {
             root.closeOverlays();
         }
     }
@@ -49,13 +105,14 @@ Scope {
         launcherOpen: root.activeOverlay === "launcher"
         settingsOpen: root.activeOverlay === "settings"
         powerMenuOpen: root.activeOverlay === "power"
-        onLauncherClicked: root.toggleOverlay("launcher")
+        onLauncherClicked: root.openLauncherTab(0)
         onSettingsClicked: root.toggleOverlay("settings")
         onPowerClicked: root.toggleOverlay("power")
         onEmptyClicked: root.closeOverlays()
     }
 
     LauncherOverlay {
+        id: launcherOverlay
         isOpen: root.activeOverlay === "launcher"
         onCloseRequested: root.closeOverlays()
     }

@@ -1,36 +1,20 @@
 #!/usr/bin/env bash
 
 THEME_DIR="$HOME/.config/alacritty"
-FZF_THEME_DIR="$HOME/.config/fzf"
 
 if [ -z "$1" ]; then
     echo "Usage: alacritty-theme-switch <theme_name>"
     echo "Available themes:"
-    ls "$THEME_DIR"/*.toml | grep -v "alacritty.toml" | grep -v "base.toml" | grep -v "theme.toml" | xargs -n1 basename | sed 's/.toml//'
+    ls "$THEME_DIR"/*.toml | grep -v -E '^(alacritty|base|theme)\.toml$' | xargs -n1 basename | sed 's/.toml//'
     exit 1
 fi
 
 THEME_FILE="$THEME_DIR/$1.toml"
-FZF_THEME_FILE="$FZF_THEME_DIR/$1.sh"
 
 if [ -f "$THEME_FILE" ]; then
-    # Switch Alacritty theme
     ln -sf "$THEME_FILE" "$THEME_DIR/theme.toml"
-    # Force reload by touching the main config
     touch "$THEME_DIR/alacritty.toml"
-    
-    # Switch FZF theme
-    if [ -f "$FZF_THEME_FILE" ]; then
-        ln -sf "$FZF_THEME_FILE" "$FZF_THEME_DIR/current.sh"
-        # Source it for the current subshell
-        source "$FZF_THEME_DIR/current.sh"
-    fi
-
-    echo "Switched Alacritty and FZF to theme: $1"
-    
-    if [ -n "$TMUX" ]; then
-        tmux display-message "FZF theme updated. Run 'source ~/.bashrc' to refresh current pane."
-    fi
+    echo "Switched Alacritty to theme: $1"
 else
     echo "Theme $1 not found in $THEME_DIR"
     exit 1

@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../theme"
+import "../themes"
 
 PanelWindow {
     id: root
@@ -50,7 +50,7 @@ PanelWindow {
                 text: ""
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 18
-                color: Theme.accent
+                color: Theme.cyan
             }
 
             Rectangle {
@@ -61,7 +61,7 @@ PanelWindow {
                 width: root.launcherOpen ? 8 : 0
                 height: 3
                 radius: height / 2
-                color: Theme.accent
+                color: Theme.cyan
 
                 Behavior on width {
                     NumberAnimation {

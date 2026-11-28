@@ -12,3 +12,8 @@ hash = "f5afc904d5106ee368c8aa2ded43bd74"
 use = "ficd0/ashen:ashen"
 rev = "2da901f"
 hash = "ba991622420e9e408b77f73c5815d066"
+
+[[flavor.deps]]
+use = "BennyOe/tokyo-night"
+rev = "8e6296f"
+hash = "d9da921c3bd37ba32ee27a8a7a40461f"

@@ -1,5 +1,5 @@
 import QtQuick
-import "../theme"
+import "../themes"
 
 Rectangle {
     id: root

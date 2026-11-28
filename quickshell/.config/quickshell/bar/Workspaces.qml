@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import "../components"
-import "../theme"
+import "../themes"
 
 Item {
     id: root

@@ -2,8 +2,13 @@
 # ~/.bashrc
 #
 
-# Load FZF colors
-[ -f ~/.config/fzf/current.sh ] && source ~/.config/fzf/current.sh
+export FZF_DEFAULT_OPTS="
+  --color=bg+:-1,fg+:-1,hl:yellow,hl+:bright-yellow
+  --color=info:blue,prompt:magenta,pointer:cyan
+  --color=marker:green,spinner:cyan,header:blue
+  --color=border:bright-black
+"
+
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
@@ -24,7 +29,7 @@ alias dc='docker compose'
 export EDITOR="nvim"
 export ELECTRON_OZONE_PLATFORM_HINT="auto"
 
-if ps -o comm= -p $(ps -o ppid= -p $$) | grep -qi alacritty ; then
+if ps -o comm= -p $(ps -o ppid= -p $$) | grep -qi ghostty ; then
     if [ -z "${NO_FASTFETCH:-}" ]; then
         fastfetch
     fi
@@ -50,12 +55,12 @@ parse_git_branch() {
   branch=$(git -C "$PWD" -c core.bare=false --no-optional-locks \
     rev-parse --abbrev-ref --symbolic-full-name HEAD 2>/dev/null) || return
   # print a leading space plus branch in parentheses (so PS1 doesn't need its own space)
-  printf ' (%s)' "$branch"
+  printf '\001\e[94m\002 git:(\001\e[91m\002%s\001\e[94m\002)' "$branch"
 }
 
 # PS1: note there is NO space immediately before $(parse_git_branch)
-export PS1="\[\e[91m\]\w\[\e[94m\]\$(parse_git_branch)\[\e[00m\] > "
-# export PS1="\u@\h \[\e[91m\]\w\[\e[94m\]\$(parse_git_branch)\[\e[00m\] > "
+export PS1="\[\e[92m\]\w\$(parse_git_branch)\[\e[00m\] > "
+# export PS1="\u@\h \[\e[91m\]\w\$(parse_git_branch)\[\e[00m\] > "
 
 
 # Yazi auto-cd function
@@ -83,10 +88,10 @@ bind '"\C-f":"tmux-sessionizer\n"'
 
 eval "$(mise activate bash)"
 
-# Auto activate virtual environment
-if [ -d ".venv" ]; then
-    source .venv/bin/activate
-fi
+# # Auto activate virtual environment
+# if [ -d ".venv" ]; then
+#     source .venv/bin/activate
+# fi
 
 
 export PATH="$PATH:$HOME/.dotnet/tools"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SRC_DIR="${1:-$HOME/wallpaper}"
+DST_DIR="${2:-$HOME/wallpaper-1080p}"
+
+find -L "$SRC_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | while IFS= read -r src; do
+    rel="${src#"$SRC_DIR"/}"
+    dst="$DST_DIR/$rel"
+    mkdir -p "$(dirname "$dst")"
+
+    ffmpeg -nostdin -hide_banner -loglevel error -y -i "$src" \
+        -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" \
+        -q:v 2 -update 1 "$dst"
+done

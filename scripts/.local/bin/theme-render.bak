@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Render system and app theme configs from a single palette JSON file."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+PALETTES_DIR = HOME / ".config/themes/palettes"
+TEMPLATES_DIR = HOME / ".config/themes/templates"
+CACHE_DIR = HOME / ".cache/theme-switch"
+
+PLACEHOLDER_RE = re.compile(r"\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}")
+
+
+def run_cmd(args: list[str], background: bool = False) -> None:
+    """Run an external command safely."""
+    if background:
+        subprocess.Popen(
+            args,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    else:
+        subprocess.run(
+            args,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+
+
+def write_text_atomic(target: Path, content: str) -> None:
+    """Write file atomically so watchers see complete writes."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_name(f".{target.name}.tmp.{os.getpid()}")
+    tmp_path.write_text(content, encoding="utf-8")
+    tmp_path.replace(target)
+
+
+def build_template_vars(palette: dict) -> dict[str, str]:
+    """Flatten palette colors and list indices (e.g. ansi.0) into {{key}} mappings."""
+    values: dict[str, str] = {}
+    colors = palette.get("colors", {})
+
+    if isinstance(colors, dict):
+        for key, val in colors.items():
+            if isinstance(val, list):
+                for idx, item in enumerate(val):
+                    values[f"{key}.{idx}"] = str(item)
+            else:
+                values[key] = str(val)
+
+    values.setdefault("mode", str(palette.get("mode", "dark")))
+    values.setdefault("name", str(palette.get("name", "")))
+    values.setdefault("cursor", values.get("fg", ""))
+    return values
+
+def replace_symlink(target: Path, link_path: Path) -> None:
+    """Atomically replace link_path with a symlink pointing to target."""
+    tmp_link = link_path.with_name(f".{link_path.name}.tmp.{os.getpid()}")
+    tmp_link.unlink(missing_ok=True)
+    tmp_link.symlink_to(target)
+    tmp_link.replace(link_path)
+
+
+def render_template_file(tpl_path: Path, values: dict[str, str]) -> str:
+    """Render a template file containing {{key}} or {{ansi.N}} placeholders."""
+    raw = tpl_path.read_text(encoding="utf-8")
+    return PLACEHOLDER_RE.sub(lambda m: values.get(m.group(1), m.group(0)), raw)
+
+
+def render_ghostty(palette: dict, values: dict[str, str]) -> None:
+    """Write ~/.config/ghostty/current-theme and signal Ghostty to reload."""
+    out = HOME / ".config/ghostty/current-theme"
+    ghostty_theme = palette.get("ghostty_theme")
+    if ghostty_theme:
+        write_text_atomic(out, f"theme = {ghostty_theme}\n")
+    else:
+        tpl_path = TEMPLATES_DIR / "ghostty.tpl"
+        if not tpl_path.exists():
+            raise FileNotFoundError(f"Missing Ghostty template at {tpl_path}")
+
+        rendered = render_template_file(tpl_path, values)
+        write_text_atomic(out, rendered.rstrip() + "\n")
+
+    run_cmd(["pkill", "-USR2", "-x", "ghostty"])
+
+
+def render_tmux(values: dict[str, str]) -> None:
+    """Render ~/.tmux/themes/current.conf from tmux.tpl and reload live tmux if running."""
+    tpl_path = TEMPLATES_DIR / "tmux.tpl"
+    if not tpl_path.exists():
+        return
+
+    rendered = render_template_file(tpl_path, values)
+    out = HOME / ".tmux/themes/current.conf"
+    write_text_atomic(out, rendered.rstrip() + "\n")
+
+    if subprocess.run(["tmux", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode == 0:
+            run_cmd(["tmux", "source-file", str(HOME / ".tmux.conf")])
+
+
+def render_neovim(theme_id: str, palette: dict) -> None:
+    """Write ~/.config/nvim/lua/current-theme.lua and reload running nvim sockets."""
+    mode = palette.get("mode", "dark")
+    nvim_cfg = palette.get("nvim", {})
+    colorscheme = nvim_cfg.get("colorscheme") or theme_id
+    setup_lua = (nvim_cfg.get("setup") or "").strip()
+
+    lines = [f'vim.opt.background = "{mode}"']
+    if setup_lua:
+        lines.append(setup_lua)
+    lines.append(f'vim.cmd.colorscheme("{colorscheme}")')
+
+    out = HOME / ".config/nvim/lua/current-theme.lua"
+    write_text_atomic(out, "\n".join(lines) + "\n")
+
+    runtime_dir = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+    if runtime_dir.is_dir():
+        lua_reload = "luaeval('dofile(vim.fn.stdpath(\"config\") .. \"/lua/current-theme.lua\")')"
+        for sock in runtime_dir.glob("nvim.*"):
+            if sock.is_socket():
+                run_cmd(["nvim", "--server", str(sock), "--remote-expr", lua_reload], background=True)
+
+
+def render_yazi(theme_id: str, palette: dict) -> None:
+    """Symlink theme-<id>.toml for yazi and yazi-nvim if present."""
+    yazi_dir = HOME / ".config/yazi"
+    if not yazi_dir.is_dir():
+        return
+
+    yazi_flavor = palette.get("yazi_theme") or theme_id
+    source_toml = yazi_dir / f"theme-{yazi_flavor}.toml"
+    if not source_toml.exists():
+        return
+
+    target_toml = yazi_dir / "theme.toml"
+    if target_toml.is_symlink() or not target_toml.exists():
+        replace_symlink(source_toml, target_toml)
+
+    yazi_nvim_dir = HOME / ".config/yazi-nvim"
+    if yazi_nvim_dir.is_dir():
+        nvim_toml = yazi_nvim_dir / "theme.toml"
+        if nvim_toml.is_symlink() or not nvim_toml.exists():
+            replace_symlink(source_toml, nvim_toml)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Render configs from a theme palette JSON.")
+    parser.add_argument("theme", help="Theme filename stem under ~/.config/themes/palettes/ (e.g. ashen)")
+    args = parser.parse_args()
+
+    palette_path = PALETTES_DIR / f"{args.theme}.json"
+    if not palette_path.is_file():
+        print(f"Error: Palette not found at {palette_path}", file=sys.stderr)
+        return 1
+
+    palette = json.loads(palette_path.read_text(encoding="utf-8"))
+    values = build_template_vars(palette)
+
+    write_text_atomic(CACHE_DIR / "current_theme", f"{args.theme}\n")
+    render_ghostty(palette, values)
+    render_tmux(values)
+    render_neovim(args.theme, palette)
+    render_yazi(args.theme, palette)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

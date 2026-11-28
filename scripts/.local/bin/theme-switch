@@ -1,286 +1,97 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
 
-declare -A theme_types
-
-theme_types=(
-    ["ashen"]="dark"
-    ["catppuccin"]="dark"
-    ["catppuccin-latte"]="light"
-    ["gruber-darker"]="dark"
-    ["gruvbox"]="dark"
-    ["nord"]="dark"
-    ["rose-pine"]="dark"
-    ["rose-pine-dawn"]="light"
-)
-
-if [ -n "$1" ]; then
-    THEME=$1
-else
-    if command -v wofi >/dev/null; then
-        theme_string=""
-        for theme in "${!theme_types[@]}"; do
-            theme_string+="${theme}\n"
-        done
-        THEME=$(printf "${theme_string}" | sort | wofi --show dmenu --normal-window -W 250 -H 300 --prompt "Theme Select" --cache-file /dev/null -i)
-        if [ -z "$THEME" ]; then
-            echo "No theme selected."
-            exit 1
-        fi
-    else
-        echo "Usage: theme-switch <theme_name>"
-        echo "Available themes: ${THEMES}"
-        exit 1
-    fi
-fi
+PALETTES_DIR="$HOME/.config/themes/palettes"
 WALLPAPER_DIR="$HOME/wallpaper"
+PREF_DIR="$HOME/.cache/wallpaper_preference"
+
+if [ -z "${1:-}" ]; then
+    echo "Usage: theme-switch <theme_name>"
+    if [ -d "$PALETTES_DIR" ]; then
+        echo "Available themes:"
+        for f in "$PALETTES_DIR"/*.json; do
+            [ -e "$f" ] && basename "$f" .json
+        done
+    fi
+    exit 1
+fi
+
+THEME="$1"
+PALETTE_FILE="$PALETTES_DIR/$THEME.json"
+
+if [ ! -f "$PALETTE_FILE" ]; then
+    echo "Error: Theme '$THEME' not found at $PALETTE_FILE" >&2
+    exit 1
+fi
 
 echo "Switching system theme to: $THEME..."
 
-# --- 1. Wallpaper (AWWW) ---
-# Doing this early so it transitions while other things process
-if command -v awww >/dev/null; then
+# Read default_wallpaper and mode in one jq call
+IFS=$'\t' read -r DEFAULT_WP MODE < <(
+    jq -r '[(.default_wallpaper // ""), (.mode // "dark")] | @tsv' "$PALETTE_FILE"
+)
+
+# 1. Wallpaper (AWWW) in background
+if command -v awww >/dev/null 2>&1; then
     WALLPAPER_FILE=""
-    
-    # 1. Try to load from preference
-    PREF_FILE="$HOME/.cache/wallpaper_preference/$THEME"
+    PREF_FILE="$PREF_DIR/$THEME"
+
     if [ -f "$PREF_FILE" ]; then
-        PREF_NAME=$(cat "$PREF_FILE")
+        PREF_NAME="$(<"$PREF_FILE")"
         POTENTIAL_FILE="$WALLPAPER_DIR/$THEME/$PREF_NAME"
         if [ -f "$POTENTIAL_FILE" ]; then
             WALLPAPER_FILE="$POTENTIAL_FILE"
         fi
     fi
 
-    # 2. Fallback to defaults if no preference or file missing
-    if [ -z "$WALLPAPER_FILE" ]; then
-        if [ "$THEME" = "ashen" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/ashen/escape.jpg"
-        elif [ "$THEME" = "catppuccin" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin/street.jpg"
-        elif [ "$THEME" = "gruvbox" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/gruvbox/space.png"
-        elif [ "$THEME" = "nord" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/nord/earthset.jpg"
-        elif [ "$THEME" = "gruber-darker" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/gruber-darker/grid.jpg"
-        elif [ "$THEME" = "rose-pine" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/rose-pine/fractal.jpg"
-        elif [ "$THEME" = "catppuccin-latte" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/catppuccin-latte/shaded-landscape.jpg"
-        elif [ "$THEME" = "rose-pine-dawn" ]; then
-            WALLPAPER_FILE="$WALLPAPER_DIR/rose-pine-dawn/beige-sky.jpg"
-        fi
+    if [ -z "$WALLPAPER_FILE" ] && [ -n "$DEFAULT_WP" ]; then
+        WALLPAPER_FILE="$WALLPAPER_DIR/$DEFAULT_WP"
     fi
 
-    if [ -f "$WALLPAPER_FILE" ]; then
-        (awww img "$WALLPAPER_FILE" --transition-type wipe --transition-angle 30 --transition-fps 144 --transition-duration 1.5) &
+    if [ -n "$WALLPAPER_FILE" ] && [ -f "$WALLPAPER_FILE" ]; then
+        (
+            awww img "$WALLPAPER_FILE" \
+                --transition-type fade \
+                --transition-fps 144 \
+                --transition-duration 0.2 >/dev/null 2>&1 || true
+        ) &
     else
-        echo "Warning: Wallpaper not found at $WALLPAPER_FILE"
+        echo "Warning: Wallpaper not found at ${WALLPAPER_FILE:-<none>}" >&2
     fi
 fi
 
-# --- 2. Alacritty & FZF ---
-if command -v alacritty-theme-switch >/dev/null; then
-    alacritty-theme-switch "$THEME" >/dev/null &
-fi
+# 2. Render app configs in background
+theme-render "$THEME" &
 
-# --- 3. Tmux ---
-if command -v tmux-theme-switch >/dev/null; then
-    tmux-theme-switch "$THEME" >/dev/null &
-fi
+# 3. GTK Theme & Gemini CLI in background
+(
+    GTK_THEME="Adwaita-dark"
+    GTK_COLOR_SCHEME="prefer-dark"
+    GEMINI_THEME="ANSI"
 
-# --- 4. Waybar ---
-if command -v waybar-theme-switch >/dev/null; then
-    waybar-theme-switch "$THEME" >/dev/null &
-fi
-
-# --- 5. Wofi ---
-if command -v wofi-theme-switch >/dev/null; then
-    wofi-theme-switch "$THEME" >/dev/null &
-fi
-
-# --- 6. Lazygit ---
-LG_DIR="$HOME/.config/lazygit"
-if [ -d "$LG_DIR" ]; then
-    (
-        cat "$LG_DIR/base-config.yml" "$LG_DIR/themes/$THEME.yml" > "$LG_DIR/config.yml"
-    ) &
-fi
-
-# --- 7. Lazydocker ---
-LD_DIR="$HOME/.config/lazydocker"
-if [ -d "$LD_DIR" ]; then
-    (
-        cat "$LD_DIR/base-config.yml" "$LG_DIR/themes/$THEME.yml" > "$LD_DIR/config.yml"
-    ) &
-fi
-
-# --- 8. Yazi & Yazi-Nvim ---
-YAZI_DIR="$HOME/.config/yazi"
-YAZI_NVIM_DIR="$HOME/.config/yazi-nvim"
-if [ -d "$YAZI_DIR" ]; then
-    (
-        ln -sf "$YAZI_DIR/theme-$THEME.toml" "$YAZI_DIR/theme.toml"
-        if [ -d "$YAZI_NVIM_DIR" ]; then
-            ln -sf "$YAZI_DIR/theme-$THEME.toml" "$YAZI_NVIM_DIR/theme.toml"
-            # Link flavors directory to ensure custom themes work in nvim-yazi
-            if [ -d "$YAZI_DIR/flavors" ]; then
-                rm -rf "$YAZI_NVIM_DIR/flavors"
-                ln -sf "$YAZI_DIR/flavors" "$YAZI_NVIM_DIR/flavors"
-            fi
-        fi
-    ) &
-fi
-
-# --- 9. Neovim ---
-NVIM_THEME_DIR="$HOME/.config/nvim/lua"
-cat <<EOF > "$NVIM_THEME_DIR/current-theme.lua"
-vim.opt.background = "${theme_types["$THEME"]}"
-$( [[ "$THEME" == *"catppuccin"* ]] && echo "require(\"catppuccin\").setup({ transparent_background = true })" )
-$( [ "$THEME" = "rose-pine" ] && echo "require(\"rose-pine\").setup({ variant = \"main\" })" )
-$( [ "$THEME" = "rose-pine-dawn" ] && echo "require(\"rose-pine\").setup({ variant = \"dawn\" })" )
-vim.cmd.colorscheme("${THEME}")
-EOF
-
-if [ -f "$NVIM_THEME_DIR/current-theme.lua" ]; then
-    (
-        for sock in /run/user/$(id -u)/nvim.*; do
-            if [ -S "$sock" ]; then
-                nvim --server "$sock" --remote-expr "luaeval('dofile(vim.fn.stdpath(\"config\") .. \"/lua/current-theme.lua\")')" >/dev/null 2>&1 &
-            fi
-        done
-    ) &
-fi
-
-# --- 10. SwayNC ---
-SWAYNC_DIR="$HOME/.config/swaync"
-if [ -d "$SWAYNC_DIR" ]; then
-    (
-        # Default to ashen if theme not found for swaync
-        SWAYNC_THEME="ashen"
-        if [ -d "$SWAYNC_DIR/themes/$THEME" ]; then
-            SWAYNC_THEME="$THEME"
-        fi
-        
-        cat <<EOF > "$SWAYNC_DIR/style.css"
-@import "themes/$SWAYNC_THEME/colors.css";
-@import "themes/ashen/notifications.css";
-@import "themes/ashen/central_control.css";
-EOF
-        # Reload swaync
-        swaync-client -rs
-    ) &
-fi
-
-
-# --- 11. GTK Theme ---
-GTK_THEME="Adwaita-dark"
-GTK_COLOR_SCHEME="prefer-dark"
-
-if [[ "${theme_types[$THEME]}" == "light" ]]; then
-    GTK_THEME="Adwaita"
-    GTK_COLOR_SCHEME="prefer-light"
-fi
-
-# Apply GTK settings via gsettings
-# We set multiple keys to ensure compatibility across GTK versions
-gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME"
-gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME"
-
-# Update Zen Browser preferences (Apply to ALL profiles)
-# for ZEN_PROFILE_DIR in "$HOME/.zen/"*; do
-#     if [ -d "$ZEN_PROFILE_DIR" ] && [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
-#         # 1. Update user.js:
-#         #    - Ensure we use system theme settings (2).
-#         #    - Enable legacy stylesheets for our fixes.
-#         #    - DO NOT set ui.systemUsesDarkTheme (so it defaults to system).
-#         cat <<EOF > "$ZEN_PROFILE_DIR/user.js"
-# user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
-# user_pref("browser.theme.toolbar-theme", 2);
-# user_pref("layout.css.prefers-color-scheme.content-override", 2);
-# user_pref("widget.use-xdg-desktop-portal.settings", 1);
-# user_pref("devtools.debugger.remote-enabled", true);
-# user_pref("devtools.chrome.enabled", true);
-# user_pref("devtools.debugger.prompt-connection", false);
-# user_pref("marionette.enabled", true);
-# user_pref("marionette.port", 2828);
-# EOF
-#
-#         # 2. Attempt to remove the "stuck" ui.systemUsesDarkTheme pref from prefs.js
-#         #    This is necessary because if it exists, it overrides the system signal.
-#         if [ -f "$ZEN_PROFILE_DIR/prefs.js" ]; then
-#             sed -i '/user_pref("ui.systemUsesDarkTheme"/d' "$ZEN_PROFILE_DIR/prefs.js"
-#         fi
-#
-#         # 3. Create/Update userChrome.css for dynamic transparency
-#         mkdir -p "$ZEN_PROFILE_DIR/chrome"
-#         cat <<EOF > "$ZEN_PROFILE_DIR/chrome/userChrome.css"
-# :root {
-#   --mod-sameerasw-zen_transparency_color: light-dark(#eff1f5DD, #121212DD) !important;
-#   color-scheme: light dark !important;
-# }
-# EOF
-#     fi
-# done
-
-# --- Gemini CLI ---
-GEMINI_SETTINGS="$HOME/.gemini/settings.json"
-if [ -f "$GEMINI_SETTINGS" ] && command -v jq >/dev/null; then
-    if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
-        GEMINI_THEME="ANSI"
-    else
+    if [ "$MODE" = "light" ]; then
+        GTK_THEME="Adwaita"
+        GTK_COLOR_SCHEME="prefer-light"
         GEMINI_THEME="ANSI Light"
     fi
-    # Update the settings.json file safely
-    jq --arg theme "$GEMINI_THEME" '.ui.theme = $theme' "$GEMINI_SETTINGS" > "${GEMINI_SETTINGS}.tmp" && mv "${GEMINI_SETTINGS}.tmp" "$GEMINI_SETTINGS"
-fi
 
-# Some apps also look at this specific key for dark mode
-if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
-    gsettings set org.gnome.desktop.interface gtk-color-scheme "prefer-dark" 2>/dev/null
-else
-    gsettings set org.gnome.desktop.interface gtk-color-scheme "default" 2>/dev/null
-fi
+    gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME" >/dev/null 2>&1 || true
 
+    if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
+        gsettings set org.gnome.desktop.interface gtk-color-scheme "prefer-dark" >/dev/null 2>&1 || true
+    else
+        gsettings set org.gnome.desktop.interface gtk-color-scheme "default" >/dev/null 2>&1 || true
+    fi
 
-# --- Bat ---
-BAT_DIR="$HOME/.config/bat"
-if [ "$THEME" = "ashen" ]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="base16"
-EOF
-elif ["$THEME" = "catppuccin"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="Catppuccin Mocha"
-EOF
-elif ["$THEME" = "catppuccin-latte"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="Catppuccin Latte"
-EOF
-elif ["$THEME" = "grubber-darker"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="ansi"
-EOF
-elif ["$THEME" = "gruvbox"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="gruvbox-dark"
-EOF
-elif ["$THEME" = "nord"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="Nord"
-EOF
-elif ["$THEME" = "rose-pine"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="rose-pine"
-EOF
-elif ["$THEME" = "rose-pine-dawn"]; then
-    cat <<EOF > "$BAT_DIR/config"
---theme="rose-pine-dawn"
-EOF
-fi
-
+    GEMINI_SETTINGS="$HOME/.gemini/settings.json"
+    if [ -f "$GEMINI_SETTINGS" ] && command -v jq >/dev/null 2>&1; then
+        tmp_gem="$(mktemp "${GEMINI_SETTINGS}.tmp.XXXXXX")"
+        jq --arg theme "$GEMINI_THEME" '.ui.theme = $theme' "$GEMINI_SETTINGS" > "$tmp_gem" && mv -f "$tmp_gem" "$GEMINI_SETTINGS"
+    fi
+) &
 
 wait
 echo "Done!"
