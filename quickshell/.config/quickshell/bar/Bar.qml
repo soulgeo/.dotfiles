@@ -37,31 +37,41 @@ PanelWindow {
         Rectangle {
             id: logoContainer
             anchors.left: parent.left
-            anchors.leftMargin: 10
+            anchors.leftMargin: 0
             anchors.verticalCenter: parent.verticalCenter
-            width: 36
-            height: 24
+            width: 46
+            height: parent.height
             color: "transparent"
             radius: 12
+
 
             Text {
                 id: logo
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 2
                 text: ""
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 18
-                color: Theme.cyan
+                color: menuMouse.hovered ? Qt.lighter(Theme.blue, 1.25) : Theme.blue
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 120
+                    }
+                }
             }
 
             Rectangle {
                 id: launcherOpenIndicator
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenter: logo.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 2
                 opacity: root.launcherOpen ? 1.0 : 0.0
                 y: logoContainer.height + 1
                 width: root.launcherOpen ? 8 : 0
                 height: 3
                 radius: height / 2
-                color: Theme.cyan
+                color: menuMouse.hovered ? Qt.lighter(Theme.blue, 1.25) : Theme.blue
 
                 Behavior on width {
                     NumberAnimation {
@@ -76,6 +86,16 @@ PanelWindow {
                         easing.type: Easing.OutCubic
                     }
                 }
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 120
+                    }
+                }
+            }
+
+            HoverHandler {
+                id: menuMouse
             }
 
             MouseArea {
@@ -87,7 +107,7 @@ PanelWindow {
 
         Workspaces {
             anchors.left: logoContainer.right
-            anchors.leftMargin: 4
+            anchors.leftMargin: 2
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -95,40 +115,52 @@ PanelWindow {
             anchors.centerIn: parent
         }
 
-        Row {
-            anchors.right: parent.right
-            anchors.rightMargin: 12
+        Tray {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 14
+            anchors.right: rightItems.left
+            anchors.rightMargin: 12
+        }
 
-            Tray {
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        Row {
+            id: rightItems
+            anchors.right: parent.right
+            anchors.rightMargin: 0
+            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height
+            spacing: 2
 
             Rectangle {
                 id: settingsContainer
                 anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 26
+                width: 34
+                height: parent.height
                 color: "transparent"
 
                 Text {
                     anchors.centerIn: parent
-                    color: Theme.fg
+                    color: settingsMouse.hovered ? Qt.lighter(Theme.fg, 1.25) : Theme.fg
                     text: ""
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 18
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
                 }
 
                 Rectangle {
                     id: settingsOpenIndicator
                     anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 2
                     opacity: root.settingsOpen ? 1.0 : 0.0
                     y: settingsContainer.height + 1
                     width: root.settingsOpen ? 8 : 0
                     height: 3
                     radius: height / 2
-                    color: Theme.fg
+                    color: settingsMouse.hovered ? Qt.lighter(Theme.fg, 1.25) : Theme.fg
 
                     Behavior on width {
                         NumberAnimation {
@@ -143,6 +175,16 @@ PanelWindow {
                             easing.type: Easing.OutCubic
                         }
                     }
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
+                }
+
+                HoverHandler {
+                    id: settingsMouse
                 }
 
                 MouseArea {
@@ -155,29 +197,37 @@ PanelWindow {
             Rectangle {
                 id: powerContainer
                 anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 26
+                width: 46
+                height: parent.height
                 color: "transparent"
 
                 Text {
                     id: powerIcon
                     anchors.centerIn: parent
-                    color: Theme.accent
+                    color: powerMouse.hovered ? Qt.lighter(Theme.accent, 1.25) : Theme.accent
                     text: "󰐥"
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 18
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
                 }
 
                 Rectangle {
                     id: powerMenuOpenIndicator
                     anchors.horizontalCenter: powerIcon.horizontalCenter
-                    anchors.horizontalCenterOffset: -0.5
+                    anchors.horizontalCenterOffset: -1
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 2
                     opacity: root.powerMenuOpen ? 1.0 : 0.0
                     y: powerContainer.height + 1
                     width: root.powerMenuOpen ? 8 : 0
                     height: 3
                     radius: height / 2
-                    color: Theme.accent
+                    color: powerMouse.hovered ? Qt.lighter(Theme.accent, 1.25) : Theme.accent
 
                     Behavior on width {
                         NumberAnimation {
@@ -192,6 +242,16 @@ PanelWindow {
                             easing.type: Easing.OutCubic
                         }
                     }
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
+                }
+
+                HoverHandler {
+                    id: powerMouse
                 }
 
                 MouseArea {

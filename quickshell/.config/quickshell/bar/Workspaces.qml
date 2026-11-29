@@ -11,8 +11,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property int wsWidth: 30
-    readonly property int wsSpacing: 5
+    readonly property int wsWidth: 34
+    readonly property int wsSpacing: 2
     readonly property int dotWidth: 8
     readonly property int dotHeight: 3
     readonly property int stretchedWidth: 26
@@ -78,13 +78,19 @@ Item {
                     text: wsRepeater.wsIcons[parent.index] ?? (parent.index + 1)
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 12
-                    color: parent.ws ? Theme.fg : Theme.grey
+                    color: parent.ws 
+                        ? (wsMouse.hovered ? Qt.lighter(Theme.fg, 1.3) : Theme.fg) 
+                        : (wsMouse.hovered ? Qt.lighter(Theme.grey, 1.3) : Theme.grey) 
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: 100
+                            duration: 120
                         }
                     }
+                }
+
+                HoverHandler {
+                    id: wsMouse
                 }
 
                 MouseArea {
