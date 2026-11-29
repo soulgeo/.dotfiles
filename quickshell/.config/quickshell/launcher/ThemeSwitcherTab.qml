@@ -530,6 +530,7 @@ Item {
 
                             Text {
                                 text: sectionRoot.themes.length
+                                font.family: "JetBrainsMono Nerd Font Propo"
                                 font.pixelSize: 10
                                 color: Theme.grey
                             }
