@@ -593,7 +593,6 @@ Item {
                                 id: themeCard
                                 anchors.fill: parent
                                 anchors.margins: 4
-                                radius: 6
                                 color: c.bg || Theme.bg2
                                 border.width: cardDelegate.isSelected ? 2 : 1
                                 border.color: cardDelegate.isSelected ? Theme.fg : Theme.bg2
