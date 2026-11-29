@@ -212,6 +212,12 @@ Item {
                     border.width: isSelected ? 2 : 1
                     border.color: isSelected ? Theme.accent : (isActive ? Theme.accent_dim : "transparent")
 
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
+
                     Image {
                         anchors.fill: parent
                         anchors.margins: parent.border.width

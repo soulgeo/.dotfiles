@@ -19,8 +19,8 @@ ColumnLayout {
     property int hoveredIndex: -1
 
     readonly property int barWidth: 3
-    readonly property int barHeight: 14
-    readonly property int stretchedHeight: 26
+    readonly property int barHeight: 8
+    readonly property int stretchedHeight: 24
     readonly property int halfDuration: 80
     readonly property int rowHeight: 30
     readonly property int rowSpacing: 2
