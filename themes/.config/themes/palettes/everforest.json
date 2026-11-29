@@ -1,0 +1,41 @@
+{
+  "name": "Everforest",
+  "mode": "dark",
+  "ghostty_theme": "Everforest Dark Med",
+  "default_wallpaper": "everforest/stairs.jpg",
+  "colors": {
+    "bg": "#2d353b",
+    "bg2": "#232a2e",
+    "fg": "#d3c6aa",
+    "accent_dim": "#859e75",
+    "accent": "#a7c080",
+    "warning": "#dbbc7f",
+    "warning_dim": "#b39763",
+    "warning_alt": "#e69875",
+    "success": "#a7c080",
+    "info": "#7fbbb3",
+
+    "black": "#232a2e",
+    "grey": "#859289",
+    "white": "#d3c6aa",
+    "red": "#e67e80",
+    "green": "#a7c080",
+    "yellow": "#dbbc7f",
+    "orange": "#e69875",
+    "blue": "#7fbbb3",
+    "purple": "#d699b6",
+    "cyan": "#83c092",
+
+    "ansi": [
+      "#475258", "#e67e80", "#a7c080", "#dbbc7f",
+      "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
+      "#56635f", "#e67e80", "#a7c080", "#dbbc7f",
+      "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa"
+    ],
+    "cursor": "#d3c6aa"
+  },
+  "nvim": {
+    "colorscheme": "everforest",
+    "setup": "require(\"everforest\").setup({ background = \"medium\", transparent_background_level = 2 })"
+  }
+}

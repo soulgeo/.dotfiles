@@ -2,9 +2,20 @@
 local M = {}
 
 local transparent_groups = {
+  -- Gutter & line numbers
+  "LineNr",
+  "LineNrAbove",
+  "LineNrBelow",
+  "CursorLineNr",
+  "SignColumn",
+  "FoldColumn",
+
+  -- Floating windows & popups
   "NormalFloat",
   "FloatBorder",
   "FloatTitle",
+
+  -- Telescope
   "TelescopeNormal",
   "TelescopeBorder",
   "TelescopeTitle",
@@ -17,14 +28,23 @@ local transparent_groups = {
   "TelescopePreviewNormal",
   "TelescopePreviewBorder",
   "TelescopePreviewTitle",
+
+  -- Statusline
+  "StatusLine",
+  "StatusLineNC",
 }
 
 function M.apply()
   for _, group in ipairs(transparent_groups) do
-    vim.api.nvim_set_hl(0, group, { bg = "none", ctermbg = "none" })
+    local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
+    if ok then
+      hl.bg = nil
+      hl.ctermbg = nil
+      vim.api.nvim_set_hl(0, group, hl)
+    else
+      vim.api.nvim_set_hl(0, group, { bg = "none", ctermbg = "none" })
+    end
   end
-  vim.api.nvim_set_hl(0, "StatusLine", { bg = "none", ctermbg = "none" })
-  vim.api.nvim_set_hl(0, "StatusLineNC", { bg = "none", ctermbg = "none" })
 end
 
 function M.setup()

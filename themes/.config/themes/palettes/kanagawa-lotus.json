@@ -1,0 +1,41 @@
+{
+  "name": "Kanagawa Lotus",
+  "mode": "light",
+  "ghostty_theme": "Kanagawa Lotus",
+  "default_wallpaper": "kanagawa-lotus/great-wave.jpg",
+  "colors": {
+    "bg": "#f2ecbc",
+    "bg2": "#e7dba0",
+    "fg": "#545464",
+    "accent_dim": "#6693bf",
+    "accent": "#4d699b",
+    "warning": "#de9800",
+    "warning_dim": "#c88600",
+    "warning_alt": "#cc6d00",
+    "success": "#6f894e",
+    "info": "#597b75",
+
+    "black": "#1f1f28",
+    "grey": "#8a8980",
+    "white": "#545464",
+    "red": "#c84053",
+    "green": "#6f894e",
+    "yellow": "#77713f",
+    "orange": "#cc6d00",
+    "blue": "#4d699b",
+    "purple": "#b35b79",
+    "cyan": "#597b75",
+
+    "ansi": [
+      "#1f1f28", "#c84053", "#6f894e", "#77713f",
+      "#4d699b", "#b35b79", "#597b75", "#545464",
+      "#8a8980", "#d7474b", "#6e915f", "#836f4a",
+      "#6693bf", "#624c83", "#5e857a", "#43436c"
+    ],
+    "cursor": "#545464"
+  },
+  "nvim": {
+    "colorscheme": "kanagawa-lotus",
+    "setup": ""
+  }
+}

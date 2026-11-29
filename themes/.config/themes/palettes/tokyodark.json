@@ -1,0 +1,40 @@
+{
+  "name": "Tokyodark",
+  "mode": "dark",
+  "default_wallpaper": "tokyodark/dark-future.jpg",
+  "colors": {
+    "bg": "#11121d",
+    "bg2": "#06080a",
+    "fg": "#a0a8cd",
+    "accent_dim": "#516180",
+    "accent": "#7199ee",
+    "warning": "#d7a65f",
+    "warning_dim": "#a8824a",
+    "warning_alt": "#ee6d85",
+    "success": "#95c561",
+    "info": "#38a89d",
+
+    "black": "#06080a",
+    "grey": "#4a5057",
+    "white": "#a0a8cd",
+    "red": "#ee6d85",
+    "green": "#95c561",
+    "yellow": "#d7a65f",
+    "orange": "#f6955b",
+    "blue": "#7199ee",
+    "purple": "#a485dd",
+    "cyan": "#38a89d",
+
+    "ansi": [
+      "#06080a", "#ee6d85", "#95c561", "#d7a65f",
+      "#7199ee", "#a485dd", "#38a89d", "#a0a8cd",
+      "#4a5057", "#ee6d85", "#95c561", "#d7a65f",
+      "#7199ee", "#a485dd", "#38a89d", "#a0a8cd"
+    ],
+    "cursor": "#a0a8cd"
+  },
+  "nvim": {
+    "colorscheme": "tokyodark",
+    "setup": ""
+  }
+}

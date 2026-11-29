@@ -1,0 +1,41 @@
+{
+  "name": "Kanagawa Dragon",
+  "mode": "dark",
+  "ghostty_theme": "Kanagawa Dragon",
+  "default_wallpaper": "kanagawa-dragon/fuji.jpg",
+  "colors": {
+    "bg": "#181616",
+    "bg2": "#0d0c0c",
+    "fg": "#c5c9c5",
+    "accent_dim": "#658594",
+    "accent": "#8ba4b0",
+    "warning": "#c4b28a",
+    "warning_dim": "#9e8e6e",
+    "warning_alt": "#c4746e",
+    "success": "#8a9a7b",
+    "info": "#8ea4a2",
+
+    "black": "#0d0c0c",
+    "grey": "#737c73",
+    "white": "#c5c9c5",
+    "red": "#c4746e",
+    "green": "#8a9a7b",
+    "yellow": "#c4b28a",
+    "orange": "#b6927b",
+    "blue": "#8ba4b0",
+    "purple": "#a292a3",
+    "cyan": "#8ea4a2",
+
+    "ansi": [
+      "#0d0c0c", "#c4746e", "#8a9a7b", "#c4b28a",
+      "#8ba4b0", "#a292a3", "#8ea4a2", "#c8c093",
+      "#a6a69c", "#e46876", "#87a987", "#e6c384",
+      "#7fb4ca", "#938aa9", "#7aa89f", "#c5c9c5"
+    ],
+    "cursor": "#c8c093"
+  },
+  "nvim": {
+    "colorscheme": "kanagawa-dragon",
+    "setup": ""
+  }
+}
