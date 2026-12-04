@@ -1,0 +1,65 @@
+/* Accents */
+@define-color accent_color {{accent}};
+@define-color accent_bg_color {{accent}};
+@define-color accent_fg_color {{bg}};
+
+/* Main window & views */
+@define-color window_bg_color {{bg}};
+@define-color window_fg_color {{fg}};
+
+@define-color view_bg_color {{bg2}};
+@define-color view_fg_color {{fg}};
+
+/* Headerbars & popovers */
+@define-color headerbar_bg_color {{bg2}};
+@define-color headerbar_fg_color {{fg}};
+@define-color headerbar_backdrop_color {{bg2}};
+@define-color headerbar_border_color {{bg2}};
+@define-color headerbar_shade_color alpha({{bg2}}, 0.36);
+
+@define-color popover_bg_color {{bg2}};
+@define-color popover_fg_color {{fg}};
+
+/* Cards & dialogs */
+@define-color card_bg_color {{bg2}};
+@define-color card_fg_color {{fg}};
+@define-color dialog_bg_color {{bg2}};
+@define-color dialog_fg_color {{fg}};
+
+/* Sidebars & unfocused backdrop states */
+@define-color sidebar_bg_color {{bg2}};
+@define-color sidebar_fg_color {{fg}};
+@define-color sidebar_backdrop_color {{bg2}};
+@define-color sidebar_border_color alpha({{fg}}, 0.12);
+
+@define-color secondary_sidebar_bg_color {{bg2}};
+@define-color secondary_sidebar_fg_color {{fg}};
+@define-color secondary_sidebar_backdrop_color {{bg2}};
+@define-color secondary_sidebar_border_color alpha({{fg}}, 0.12);
+
+/* Semantic status */
+@define-color warning_color {{warning}};
+@define-color warning_bg_color {{warning}};
+@define-color warning_fg_color {{bg}};
+
+@define-color error_color {{warning_alt}};
+@define-color error_bg_color {{warning_alt}};
+@define-color error_fg_color {{bg}};
+
+@define-color success_color {{success}};
+@define-color success_bg_color {{success}};
+@define-color success_fg_color {{bg}};
+
+/* GTK 3 compatibility aliases */
+@define-color theme_bg_color @window_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_base_color @view_bg_color;
+@define-color theme_text_color @view_fg_color;
+@define-color theme_unfocused_bg_color @window_bg_color;
+@define-color theme_unfocused_fg_color @window_fg_color;
+@define-color theme_unfocused_base_color @view_bg_color;
+@define-color theme_unfocused_text_color @view_fg_color;
+@define-color theme_selected_bg_color @accent_bg_color;
+@define-color theme_selected_fg_color @accent_fg_color;
+@define-color borders alpha(@window_fg_color, 0.12);
+@define-color unfocused_borders alpha(@window_fg_color, 0.12);

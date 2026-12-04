@@ -5,5 +5,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon & swaync")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP GDK_BACKEND")
     hl.exec_cmd("fcitx5 -d")
+    hl.exec_cmd("xsettingsd")
 end)
 

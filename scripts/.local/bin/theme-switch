@@ -3,9 +3,12 @@ set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
 
-PALETTES_DIR="$HOME/.config/themes/palettes"
-WALLPAPER_DIR="$HOME/wallpaper"
-PREF_DIR="$HOME/.cache/wallpaper_preference"
+HOME_DIR="${HOME}"
+PALETTES_DIR="${HOME_DIR}/.config/themes/palettes"
+TEMPLATES_DIR="${HOME_DIR}/.config/themes/templates"
+CACHE_DIR="${HOME_DIR}/.cache/theme-switch"
+WALLPAPER_DIR="${HOME_DIR}/wallpaper"
+PREF_DIR="${HOME_DIR}/.cache/wallpaper_preference"
 
 if [ -z "${1:-}" ]; then
     echo "Usage: theme-switch <theme_name>"
@@ -18,80 +21,211 @@ if [ -z "${1:-}" ]; then
     exit 1
 fi
 
+if ! command -v jq >/dev/null 2>&1; then
+    echo "Error: jq is required for theme-switch" >&2
+    exit 1
+fi
+
 THEME="$1"
-PALETTE_FILE="$PALETTES_DIR/$THEME.json"
+PALETTE_FILE="${PALETTES_DIR}/${THEME}.json"
 
 if [ ! -f "$PALETTE_FILE" ]; then
     echo "Error: Theme '$THEME' not found at $PALETTE_FILE" >&2
     exit 1
 fi
 
-echo "Switching system theme to: $THEME..."
+write_text_atomic() {
+    local target="$1"
+    local content="$2"
+    local dir tmp_path
 
-# Read default_wallpaper and mode in one jq call
-IFS=$'\t' read -r DEFAULT_WP MODE < <(
-    jq -r '[(.default_wallpaper // ""), (.mode // "dark")] | @tsv' "$PALETTE_FILE"
+    dir="$(dirname "$target")"
+    mkdir -p "$dir"
+    tmp_path="$(mktemp "${dir}/.$(basename "$target").tmp.XXXXXX")"
+    printf '%s' "$content" > "$tmp_path"
+    mv -f "$tmp_path" "$target"
+}
+
+# Build key=value pairs from palette JSON (colors, ansi.N, mode, name, cursor)
+declare -A VARS=()
+while IFS=$'\t' read -r k v; do
+    VARS["$k"]="$v"
+done < <(
+    jq -r '
+        (.colors // {}) as $c
+        | (
+            [($c | to_entries[] | select(.value | type != "array") | [.key, (.value | tostring)]),
+             ($c | to_entries[] | select(.value | type == "array") | .key as $k | (.value | to_entries[] | ["\($k).\(.key)", (.value | tostring)])),
+             ["mode", ((.mode // "dark") | tostring)],
+             ["name", ((.name // "") | tostring)],
+             ["cursor", ((.colors.cursor // .colors.fg // "") | tostring)]
+            ]
+            | .[]
+            | @tsv
+        )
+    ' "$PALETTE_FILE"
 )
 
-# 1. Wallpaper (AWWW) in background
-if command -v awww >/dev/null 2>&1; then
-    WALLPAPER_FILE=""
-    PREF_FILE="$PREF_DIR/$THEME"
+render_template_str() {
+    local raw="$1"
+    local out=""
+    local rest="$raw"
+    local prefix match inner val
 
-    if [ -f "$PREF_FILE" ]; then
-        PREF_NAME="$(<"$PREF_FILE")"
-        POTENTIAL_FILE="$WALLPAPER_DIR/$THEME/$PREF_NAME"
-        if [ -f "$POTENTIAL_FILE" ]; then
-            WALLPAPER_FILE="$POTENTIAL_FILE"
+    while [[ "$rest" =~ (\{\{[[:space:]]*[a-zA-Z0-9_.-]+[[:space:]]*\}\}) ]]; do
+        match="${BASH_REMATCH[1]}"
+        prefix="${rest%%"$match"*}"
+        rest="${rest#*"$match"}"
+
+        inner="${match#\{\{}"
+        inner="${inner%\}\}}"
+        inner="${inner#"${inner%%[![:space:]]*}"}"
+        inner="${inner%"${inner##*[![:space:]]}"}"
+
+        if [[ -v "VARS[$inner]" ]]; then
+            val="${VARS[$inner]}"
+        else
+            val="$match"
+        fi
+        out+="${prefix}${val}"
+    done
+
+    out+="$rest"
+    printf '%s' "$out"
+}
+
+render_wallpaper() {
+    command -v awww >/dev/null 2>&1 || return 0
+
+    local default_wp wallpaper_file pref_file pref_name potential_file
+    default_wp="$(jq -r '.default_wallpaper // ""' "$PALETTE_FILE")"
+    wallpaper_file=""
+    pref_file="${PREF_DIR}/${THEME}"
+
+    if [ -f "$pref_file" ]; then
+        pref_name="$(<"$pref_file")"
+        potential_file="${WALLPAPER_DIR}/${THEME}/${pref_name}"
+        if [ -f "$potential_file" ]; then
+            wallpaper_file="$potential_file"
         fi
     fi
 
-    if [ -z "$WALLPAPER_FILE" ] && [ -n "$DEFAULT_WP" ]; then
-        WALLPAPER_FILE="$WALLPAPER_DIR/$DEFAULT_WP"
+    if [ -z "$wallpaper_file" ] && [ -n "$default_wp" ]; then
+        wallpaper_file="${WALLPAPER_DIR}/${default_wp}"
     fi
 
-    if [ -n "$WALLPAPER_FILE" ] && [ -f "$WALLPAPER_FILE" ]; then
-        (
-            awww img "$WALLPAPER_FILE" \
-                --transition-type fade \
-                --transition-fps 144 \
-                --transition-duration 0.2 >/dev/null 2>&1 || true
-        ) &
+    if [ -n "$wallpaper_file" ] && [ -f "$wallpaper_file" ]; then
+        awww img "$wallpaper_file" \
+            --transition-type fade \
+            --transition-fps 144 \
+            --transition-duration 0.2 >/dev/null 2>&1 || true
     else
-        echo "Warning: Wallpaper not found at ${WALLPAPER_FILE:-<none>}" >&2
+        echo "Warning: Wallpaper not found at ${wallpaper_file:-<none>}" >&2
     fi
-fi
+}
 
-# 2. Render app configs in background
-theme-render "$THEME" &
+render_ghostty() {
+    local out="${HOME_DIR}/.config/ghostty/current-theme"
+    local ghostty_theme tpl_path raw rendered
 
-# 3. GTK Theme & Gemini CLI in background
-(
-    GTK_THEME="Adwaita-dark"
-    GTK_COLOR_SCHEME="prefer-dark"
-    GEMINI_THEME="ANSI"
-
-    if [ "$MODE" = "light" ]; then
-        GTK_THEME="Adwaita"
-        GTK_COLOR_SCHEME="prefer-light"
-        GEMINI_THEME="ANSI Light"
-    fi
-
-    gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
-    gsettings set org.gnome.desktop.interface color-scheme "$GTK_COLOR_SCHEME" >/dev/null 2>&1 || true
-
-    if [ "$GTK_COLOR_SCHEME" = "prefer-dark" ]; then
-        gsettings set org.gnome.desktop.interface gtk-color-scheme "prefer-dark" >/dev/null 2>&1 || true
+    ghostty_theme="$(jq -r '.ghostty_theme // empty' "$PALETTE_FILE")"
+    if [ -n "$ghostty_theme" ]; then
+        write_text_atomic "$out" $'theme = '"${ghostty_theme}"$'\n'
     else
+        tpl_path="${TEMPLATES_DIR}/ghostty.tpl"
+        if [ ! -f "$tpl_path" ]; then
+            echo "Error: Missing Ghostty template at $tpl_path" >&2
+            return 1
+        fi
+        raw="$(<"$tpl_path")"
+        rendered="$(render_template_str "$raw")"
+        rendered="${rendered%"${rendered##*[![:space:]]}"}"
+        write_text_atomic "$out" "${rendered}"$'\n'
+    fi
+
+    pkill -USR2 -x ghostty >/dev/null 2>&1 || true
+}
+
+render_tmux() {
+    local tpl_path="${TEMPLATES_DIR}/tmux.tpl"
+    local out="${HOME_DIR}/.tmux/themes/current.conf"
+    local raw rendered
+
+    [ -f "$tpl_path" ] || return 0
+
+    raw="$(<"$tpl_path")"
+    rendered="$(render_template_str "$raw")"
+    rendered="${rendered%"${rendered##*[![:space:]]}"}"
+    write_text_atomic "$out" "${rendered}"$'\n'
+
+    if tmux info >/dev/null 2>&1; then
+        tmux source-file "${HOME_DIR}/.tmux.conf" >/dev/null 2>&1 || true
+    fi
+}
+
+render_neovim() {
+    local mode colorscheme setup_lua content out runtime_dir sock lua_reload
+
+    mode="${VARS["mode"]:-dark}"
+    colorscheme="$(jq -r --arg id "$THEME" '(.nvim.colorscheme // "") | if . == "" then $id else . end' "$PALETTE_FILE")"
+    setup_lua="$(jq -r '.nvim.setup // ""' "$PALETTE_FILE")"
+    setup_lua="${setup_lua#"${setup_lua%%[![:space:]]*}"}"
+    setup_lua="${setup_lua%"${setup_lua##*[![:space:]]}"}"
+
+    content="vim.opt.background = \"${mode}\""$'\n'
+    if [ -n "$setup_lua" ]; then
+        content+="${setup_lua}"$'\n'
+    fi
+    content+="vim.cmd.colorscheme(\"${colorscheme}\")"$'\n'
+
+    out="${HOME_DIR}/.config/nvim/lua/current-theme.lua"
+    write_text_atomic "$out" "$content"
+
+    runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    if [ -d "$runtime_dir" ]; then
+        lua_reload="luaeval('dofile(vim.fn.stdpath(\"config\") .. \"/lua/current-theme.lua\")')"
+        for sock in "$runtime_dir"/nvim.*; do
+            if [ -S "$sock" ]; then
+                nvim --server "$sock" --remote-expr "$lua_reload" >/dev/null 2>&1 &
+            fi
+        done
+    fi
+}
+
+render_gtk() {
+    local tpl_path="${TEMPLATES_DIR}/gtk.tpl"
+    local mode raw rendered
+
+    [ -f "$tpl_path" ] || return 0
+
+    mode="${VARS["mode"]:-dark}"
+    raw="$(<"$tpl_path")"
+    rendered="$(render_template_str "$raw")"
+    rendered="${rendered%"${rendered##*[![:space:]]}"}"
+
+    write_text_atomic "${HOME_DIR}/.config/gtk-3.0/gtk.css" "${rendered}"$'\n'
+    write_text_atomic "${HOME_DIR}/.config/gtk-4.0/gtk.css" "${rendered}"$'\n'
+
+    gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3" >/dev/null 2>&1 || true
+
+    if [ "$mode" = "light" ]; then
+        gsettings set org.gnome.desktop.interface color-scheme "prefer-light" >/dev/null 2>&1 || true
         gsettings set org.gnome.desktop.interface gtk-color-scheme "default" >/dev/null 2>&1 || true
+    else
+        gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" >/dev/null 2>&1 || true
+        gsettings set org.gnome.desktop.interface gtk-color-scheme "prefer-dark" >/dev/null 2>&1 || true
     fi
+}
 
-    GEMINI_SETTINGS="$HOME/.gemini/settings.json"
-    if [ -f "$GEMINI_SETTINGS" ] && command -v jq >/dev/null 2>&1; then
-        tmp_gem="$(mktemp "${GEMINI_SETTINGS}.tmp.XXXXXX")"
-        jq --arg theme "$GEMINI_THEME" '.ui.theme = $theme' "$GEMINI_SETTINGS" > "$tmp_gem" && mv -f "$tmp_gem" "$GEMINI_SETTINGS"
-    fi
-) &
+echo "Switching system theme to: $THEME..."
+
+write_text_atomic "${CACHE_DIR}/current_theme" "${THEME}"$'\n'
+
+render_wallpaper &
+render_ghostty &
+render_tmux &
+render_neovim &
+render_gtk &
 
 wait
 echo "Done!"
