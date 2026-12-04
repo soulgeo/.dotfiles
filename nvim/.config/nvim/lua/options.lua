@@ -98,3 +98,11 @@ vim.api.nvim_create_autocmd("FileType", {
 --         vim.opt_local.indentkeys = "0{,0},:,0#,!^F,o,O,e"
 --     end,
 -- })
+
+-- Show backticks always in Markdown
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    vim.opt_local.conceallevel = 0
+  end,
+})
