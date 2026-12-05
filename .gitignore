@@ -1,39 +1,7 @@
-# ignore everything under .tmuxifier
-.tmuxifier/*
-
-# keep the .tmuxifier directory itself
-!.tmuxifier/
-
-# keep the layouts directory but only session layout files (*.session.sh)
-!.tmuxifier/layouts/
-!.tmuxifier/layouts/*.session.sh
-
-# (optional) keep templates if you want to version them
-!.tmuxifier/templates/
-!.tmuxifier/templates/**
-
-# ignore typical local/bak files
-.tmuxifier/*.local
-.tmuxifier/*.bak
-
-# Ignore nvim lazy-lock.json
-nvim/.config/nvim/lazy-lock.json
-
-alacritty/.config/alacritty/local.toml
-hyprland/.config/hypr/local.conf
-hyprland/.config/hypr/local.lua
-hyprland/.config/hypr/hyprpaper.conf
+config/nvim/lazy-lock.json
+config/hypr/local.lua
 
 # Active theme symlinks and generated configs
-alacritty/.config/alacritty/theme.toml
-lazydocker/.config/lazydocker/config.yml
-lazygit/.config/lazygit/config.yml
-nvim/.config/nvim/lua/current-theme.lua
-tmux/.tmux/themes/current.conf
-wofi/.config/wofi/style.css
-yazi/.config/yazi-nvim/theme.toml
-yazi/.config/yazi/theme.toml
-fzf/.config/fzf/current.sh
-waybar/.config/waybar/colors.css
-/webapps/.local/share/applications/Magic The Gathering Arena.desktop
-/webapps/.local/share/applications/Celeste.desktop
+config/nvim/lua/current-theme.lua
+config/yazi-nvim/theme.toml
+config/yazi/theme.toml

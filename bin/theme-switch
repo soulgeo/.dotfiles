@@ -159,7 +159,7 @@ render_tmux() {
     write_text_atomic "$out" "${rendered}"$'\n'
 
     if tmux info >/dev/null 2>&1; then
-        tmux source-file "${HOME_DIR}/.tmux.conf" >/dev/null 2>&1 || true
+        tmux source-file "${HOME_DIR}/.config/tmux/tmux.conf" >/dev/null 2>&1 || true
     fi
 }
 
