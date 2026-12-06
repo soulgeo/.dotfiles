@@ -7,6 +7,7 @@ import "bar"
 import "settings"
 import "power"
 import "launcher"
+import "notifications"
 
 Scope {
     // qmllint disable uncreatable-type
@@ -103,9 +104,14 @@ Scope {
 
     Bar {
         launcherOpen: root.activeOverlay === "launcher"
+        notificationsOpen: root.activeOverlay === "notifications"
         settingsOpen: root.activeOverlay === "settings"
         powerMenuOpen: root.activeOverlay === "power"
+        notificationCount: notifications.notificationCount
+        dndEnabled: notifications.dndEnabled
         onLauncherClicked: root.openLauncherTab(0)
+        onNotificationsClicked: root.toggleOverlay("notifications")
+        onDndToggleClicked: notifications.toggleDnd()
         onSettingsClicked: root.toggleOverlay("settings")
         onPowerClicked: root.toggleOverlay("power")
         onEmptyClicked: root.closeOverlays()
@@ -125,5 +131,13 @@ Scope {
     PowerOverlay {
         isOpen: root.activeOverlay === "power"
         onCloseRequested: root.closeOverlays()
+    }
+
+    Notifications {
+        id: notifications
+        centerOpen: root.activeOverlay === "notifications"
+        onOpenCenterRequested: root.activeOverlay = "notifications"
+        onCloseCenterRequested: root.closeOverlays()
+        onToggleCenterRequested: root.toggleOverlay("notifications")
     }
 }
