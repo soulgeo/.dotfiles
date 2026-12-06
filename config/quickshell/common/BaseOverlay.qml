@@ -13,7 +13,10 @@ PanelWindow {
 
     onIsOpenChanged: {
         if (isOpen) {
+            closingAnimActive = false
             card.forceActiveFocus()
+        } else if (effectiveAnimation !== "none" && animationDuration > 0) {
+            closingAnimActive = true
         }
     }
 
@@ -169,12 +172,14 @@ PanelWindow {
         }
 
         Behavior on opacity {
-            enabled: root.effectiveAnimation === "fade"
+            enabled: root.visible && root.effectiveAnimation === "fade"
             NumberAnimation {
                 duration: root.animationDuration
                 easing.type: root.animationEasing
                 onRunningChanged: {
-                    root.closingAnimActive = running && !root.isOpen
+                    if (!running && !root.isOpen) {
+                        root.closingAnimActive = false
+                    }
                 }
             }
         }
@@ -186,23 +191,27 @@ PanelWindow {
             y: root.isOpen ? 0 : root.closedY
 
             Behavior on x {
-                enabled: root.effectiveAnimation === "right" || root.effectiveAnimation === "left"
+                enabled: root.visible && (root.effectiveAnimation === "right" || root.effectiveAnimation === "left")
                 NumberAnimation {
                     duration: root.animationDuration
                     easing.type: root.animationEasing
                     onRunningChanged: {
-                        root.closingAnimActive = running && !root.isOpen
+                        if (!running && !root.isOpen) {
+                            root.closingAnimActive = false
+                        }
                     }
                 }
             }
 
             Behavior on y {
-                enabled: root.effectiveAnimation === "top" || root.effectiveAnimation === "bottom"
+                enabled: root.visible && (root.effectiveAnimation === "top" || root.effectiveAnimation === "bottom")
                 NumberAnimation {
                     duration: root.animationDuration
                     easing.type: root.animationEasing
                     onRunningChanged: {
-                        root.closingAnimActive = running && !root.isOpen
+                        if (!running && !root.isOpen) {
+                            root.closingAnimActive = false
+                        }
                     }
                 }
             }

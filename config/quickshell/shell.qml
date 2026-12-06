@@ -29,6 +29,19 @@ Scope {
         root.activeOverlay = "";
     }
 
+    function openSettingsMenu(viewName: string): void {
+        settingsOverlay.openTo(viewName);
+        root.activeOverlay = "settings";
+    }
+
+    function toggleSettingsMenu(viewName: string): void {
+        if (root.activeOverlay === "settings" && settingsOverlay.activeView === viewName) {
+            root.closeOverlays();
+            return;
+        }
+        root.openSettingsMenu(viewName);
+    }
+
     function openLauncherTab(tabIndex: int): void {
         if (tabIndex < 0) return;
 
@@ -71,6 +84,18 @@ Scope {
                 root.openLauncherTab(0);
                 return;
             }
+            if (key === "notifications" || key === "notification") {
+                root.toggleSettingsMenu("notifications");
+                return;
+            }
+            if (key === "internet" || key === "wifi" || key === "network") {
+                root.toggleSettingsMenu("internet");
+                return;
+            }
+            if (key === "settings") {
+                root.toggleSettingsMenu("main");
+                return;
+            }
             root.toggleOverlay(name);
         }
 
@@ -94,6 +119,18 @@ Scope {
                 launcherOverlay.switchTab(0);
                 return;
             }
+            if (key === "notifications" || key === "notification") {
+                root.openSettingsMenu("notifications");
+                return;
+            }
+            if (key === "internet" || key === "wifi" || key === "network") {
+                root.openSettingsMenu("internet");
+                return;
+            }
+            if (key === "settings") {
+                root.openSettingsMenu("main");
+                return;
+            }
             root.activeOverlay = name;
         }
 
@@ -104,14 +141,9 @@ Scope {
 
     Bar {
         launcherOpen: root.activeOverlay === "launcher"
-        notificationsOpen: root.activeOverlay === "notifications"
         settingsOpen: root.activeOverlay === "settings"
         powerMenuOpen: root.activeOverlay === "power"
-        notificationCount: notifications.notificationCount
-        dndEnabled: notifications.dndEnabled
         onLauncherClicked: root.openLauncherTab(0)
-        onNotificationsClicked: root.toggleOverlay("notifications")
-        onDndToggleClicked: notifications.toggleDnd()
         onSettingsClicked: root.toggleOverlay("settings")
         onPowerClicked: root.toggleOverlay("power")
         onEmptyClicked: root.closeOverlays()
@@ -124,7 +156,9 @@ Scope {
     }
 
     SettingsOverlay {
+        id: settingsOverlay
         isOpen: root.activeOverlay === "settings"
+        notifications: notificationManager
         onCloseRequested: root.closeOverlays()
     }
 
@@ -134,10 +168,10 @@ Scope {
     }
 
     Notifications {
-        id: notifications
-        centerOpen: root.activeOverlay === "notifications"
-        onOpenCenterRequested: root.activeOverlay = "notifications"
+        id: notificationManager
+        centerOpen: root.activeOverlay === "settings" && settingsOverlay.activeView === "notifications"
+        onOpenCenterRequested: root.openSettingsMenu("notifications")
         onCloseCenterRequested: root.closeOverlays()
-        onToggleCenterRequested: root.toggleOverlay("notifications")
+        onToggleCenterRequested: root.toggleSettingsMenu("notifications")
     }
 }

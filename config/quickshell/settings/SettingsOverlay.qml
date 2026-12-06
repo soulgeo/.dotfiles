@@ -1,38 +1,201 @@
 import QtQuick
 import QtQuick.Layouts
 import "../common"
+import "../notifications"
 
 BaseOverlay {
     id: root
 
-    cardWidth: 300
-    cardHeight: contentLayout.implicitHeight + contentLayout.anchors.margins * 2
+    required property var notifications
 
-    onIsOpenChanged: {
-        if (!isOpen) {
-            audioOutputPicker.expanded = false
+    property string activeView: "main"
+
+    cardWidth: {
+        if (activeView === "internet") return internetMenu.desiredWidth;
+        if (activeView === "notifications") return notificationsMenu.desiredWidth;
+        return 380;
+    }
+
+    cardHeight: {
+        if (activeView === "internet") return internetMenu.desiredHeight;
+        if (activeView === "notifications") return notificationsMenu.desiredHeight;
+        return mainColumn.implicitHeight + mainColumn.anchors.margins * 2;
+    }
+
+    Behavior on cardWidth {
+        enabled: root.isOpen
+        NumberAnimation {
+            duration: 200
+            easing.type: Easing.OutCubic
         }
     }
 
-    ColumnLayout {
-        id: contentLayout
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: 20
-        spacing: 24
+    Behavior on cardHeight {
+        enabled: root.isOpen
+        NumberAnimation {
+            duration: 200
+            easing.type: Easing.OutCubic
+        }
+    }
 
-        BrightnessSection {
-            Layout.fillWidth: true
+    function openTo(viewName: string): void {
+        const target = (viewName === "internet" || viewName === "notifications") ? viewName : "main";
+        if (target !== "internet") {
+            internetMenu.resetTransientState();
+        }
+        root.activeView = target;
+        if (target === "internet") {
+            internetMenu.onActivated();
+        } else if (target === "notifications") {
+            notificationsMenu.onActivated();
+        }
+        root.card.forceActiveFocus();
+    }
+
+    function goToMain(): void {
+        internetMenu.resetTransientState();
+        root.activeView = "main";
+        root.card.forceActiveFocus();
+    }
+
+    onIsOpenChanged: {
+        if (isOpen) {
+            netService.refresh();
+            if (activeView === "internet") {
+                internetMenu.onActivated();
+            } else if (activeView === "notifications") {
+                notificationsMenu.onActivated();
+            }
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible) {
+            Qt.callLater(() => {
+                if (!root.visible && !root.isOpen) {
+                    root.activeView = "main";
+                    audioOutputPicker.expanded = false;
+                    internetMenu.resetTransientState();
+                }
+            });
+        }
+    }
+
+    onKeyPressed: (event) => {
+        if (root.activeView === "internet") {
+            internetMenu.handleKey(event);
+        } else if (root.activeView === "notifications") {
+            notificationsMenu.handleKey(event);
+        } else if (event.key === Qt.Key_Q) {
+            root.closeRequested();
+            event.accepted = true;
+        }
+    }
+
+    NetworkService {
+        id: netService
+        active: root.isOpen
+    }
+
+    Item {
+        anchors.fill: parent
+        clip: true
+
+        // Main Settings View
+        Item {
+            id: mainView
+            anchors.fill: parent
+            visible: root.activeView === "main"
+
+            ColumnLayout {
+                id: mainColumn
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 20
+                spacing: 22
+
+                BrightnessSection {
+                    Layout.fillWidth: true
+                }
+
+                VolumeSection {
+                    Layout.fillWidth: true
+                }
+
+                AudioOutputPicker {
+                    id: audioOutputPicker
+                    Layout.fillWidth: true
+                }
+
+                // Internet & Notifications quick sections on the same row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+
+                    QuickActionTile {
+                        title: "Internet"
+                        icon: {
+                            if (!netService.internetEnabled) {
+                                return netService.wifiAvailable ? "󰤭" : "󰖪";
+                            }
+                            if (netService.connectionType === "ethernet") {
+                                return "󰈀";
+                            }
+                            if (netService.connectionType === "wifi") {
+                                return internetMenu.signalIcon(netService.activeConnection.signal, false);
+                            }
+                            return "󰤯";
+                        }
+                        active: netService.internetEnabled
+                        subtitle: netService.primaryLabel
+                        onToggleClicked: netService.toggleInternet()
+                        onMenuClicked: root.openTo("internet")
+                    }
+
+                    QuickActionTile {
+                        title: "Notifications"
+                        icon: root.notifications.dndEnabled ? "󰪑" : "󰂜"
+                        active: !root.notifications.dndEnabled
+                        subtitle: root.notifications.dndEnabled ? "DND" : ""
+                        badgeText: root.notifications.notificationCount > 0
+                            ? String(root.notifications.notificationCount)
+                            : ""
+                        onToggleClicked: root.notifications.toggleDnd()
+                        onMenuClicked: root.openTo("notifications")
+                    }
+                }
+            }
         }
 
-        VolumeSection {
-            Layout.fillWidth: true
+        // Internet Submenu
+        InternetMenu {
+            id: internetMenu
+            anchors.fill: parent
+            visible: root.activeView === "internet"
+            isActive: root.isOpen && root.activeView === "internet"
+            networkService: netService
+
+            onBackRequested: root.goToMain()
+            onCloseRequested: root.closeRequested()
         }
 
-        AudioOutputPicker {
-            id: audioOutputPicker
-            Layout.fillWidth: true
+        // Notifications Submenu (converted from the standalone notification overlay)
+        NotificationCenter {
+            id: notificationsMenu
+            anchors.fill: parent
+            visible: root.activeView === "notifications"
+            isActive: root.isOpen && root.activeView === "notifications"
+            historyModel: root.notifications.historyModel
+            notificationsById: root.notifications.notificationsById
+            dndEnabled: root.notifications.dndEnabled
+
+            onBackRequested: root.goToMain()
+            onCloseRequested: root.closeRequested()
+            onClearAllRequested: root.notifications.clearAll()
+            onToggleDndRequested: root.notifications.toggleDnd()
+            onDismissNotificationRequested: (notifId) => root.notifications.dismissNotification(notifId)
+            onInvokeActionRequested: (notifId, action) => root.notifications.invokeNotificationAction(notifId, action)
         }
     }
 }

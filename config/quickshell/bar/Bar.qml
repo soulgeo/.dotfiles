@@ -7,15 +7,10 @@ PanelWindow {
     id: root
 
     property bool launcherOpen: false
-    property bool notificationsOpen: false
     property bool settingsOpen: false
     property bool powerMenuOpen: false
-    property int notificationCount: 0
-    property bool dndEnabled: false
 
     signal settingsClicked()
-    signal notificationsClicked()
-    signal dndToggleClicked()
     signal powerClicked()
     signal launcherClicked()
     signal emptyClicked()
@@ -133,19 +128,6 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
             spacing: 2
-
-            BarButton {
-                anchors.verticalCenter: parent.verticalCenter
-                icon: root.dndEnabled ? "󰪑" : "󰂜"
-                iconSize: 16
-                iconColor: root.dndEnabled ? Theme.grey : Theme.fg
-                indicatorColor: Theme.fg
-                active: root.notificationsOpen
-                showBadge: root.notificationCount > 0 && !root.dndEnabled
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onClicked: root.notificationsClicked()
-                onRightClicked: root.dndToggleClicked()
-            }
 
             BarButton {
                 anchors.verticalCenter: parent.verticalCenter

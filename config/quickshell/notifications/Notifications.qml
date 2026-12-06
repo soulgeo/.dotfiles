@@ -11,6 +11,7 @@ Scope {
     property bool centerOpen: false
     property bool dndEnabled: false
     readonly property int notificationCount: historyModel.count
+    property alias historyModel: historyModel
 
     signal openCenterRequested()
     signal closeCenterRequested()
@@ -408,20 +409,5 @@ Scope {
                 }
             }
         }
-    }
-
-    // Notification Center overlay (BaseOverlay matching Settings & Power overlays)
-    NotificationCenter {
-        id: notificationCenter
-        isOpen: root.centerOpen
-        historyModel: historyModel
-        notificationsById: root.notificationsById
-        dndEnabled: root.dndEnabled
-
-        onCloseRequested: root.closeCenterRequested()
-        onClearAllRequested: root.clearAll()
-        onToggleDndRequested: root.toggleDnd()
-        onDismissNotificationRequested: (notifId) => root.dismissNotification(notifId)
-        onInvokeActionRequested: (notifId, action) => root.invokeNotificationAction(notifId, action)
     }
 }

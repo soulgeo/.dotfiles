@@ -1,46 +1,51 @@
 import QtQuick
 import QtQuick.Layouts
-import "../common"
 import "../themes"
 
-BaseOverlay {
+Item {
     id: root
 
     required property var historyModel
     required property var notificationsById
     required property bool dndEnabled
+    property bool isActive: false
 
+    signal backRequested()
+    signal closeRequested()
     signal clearAllRequested()
     signal toggleDndRequested()
     signal dismissNotificationRequested(int notifId)
     signal invokeActionRequested(int notifId, var action)
 
     property real nowMs: Date.now()
+    property bool hasFocusedReply: false
 
     readonly property int maxCardHeight: 540
     readonly property int minCardHeight: 220
     readonly property int headerBlockHeight: 46
     readonly property int contentPadding: 14
 
-    cardWidth: 380
-    cardHeight: {
-        const listH = root.historyModel.count > 0
+    readonly property real desiredWidth: 380
+    readonly property real desiredHeight: {
+        const listH = root.historyModel && root.historyModel.count > 0
             ? Math.max(120, historyList.contentHeight)
             : 120;
         const desired = root.contentPadding * 2 + root.headerBlockHeight + 12 + listH;
         return Math.min(root.maxCardHeight, Math.max(root.minCardHeight, desired));
     }
-    alignment: "top-right"
 
-    onIsOpenChanged: {
-        if (isOpen) {
-            root.nowMs = Date.now();
-        }
+    function onActivated(): void {
+        root.nowMs = Date.now();
+        root.hasFocusedReply = false;
     }
 
-    onKeyPressed: (event) => {
+    function handleKey(event): void {
+        if (root.hasFocusedReply) return;
         if (event.key === Qt.Key_Q) {
             root.closeRequested();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Backspace) {
+            root.backRequested();
             event.accepted = true;
         } else if (event.key === Qt.Key_D) {
             root.toggleDndRequested();
@@ -51,9 +56,17 @@ BaseOverlay {
         }
     }
 
+    onIsActiveChanged: {
+        if (isActive) {
+            onActivated();
+        } else {
+            root.hasFocusedReply = false;
+        }
+    }
+
     Timer {
         interval: 30000
-        running: root.isOpen
+        running: root.isActive
         repeat: true
         onTriggered: root.nowMs = Date.now()
     }
@@ -63,7 +76,7 @@ BaseOverlay {
         anchors.margins: root.contentPadding
         spacing: 12
 
-        // Header bar: Title + count + DND toggle + Clear all
+        // Header bar: Back arrow + Title + count + DND toggle + Clear all
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -71,6 +84,50 @@ BaseOverlay {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
+
+                // Back button to Settings main view
+                Rectangle {
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                    radius: 0
+                    color: backMouse.containsMouse ? Theme.bg2 : "transparent"
+                    border.width: 1
+                    border.color: backMouse.containsMouse ? Theme.fg : Theme.bg2
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
+
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: 120
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰁍"
+                        font.family: "JetBrainsMono Nerd Font Propo"
+                        font.pixelSize: 14
+                        color: backMouse.containsMouse ? Theme.fg : Theme.grey
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 120
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: backMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.backRequested()
+                    }
+                }
 
                 Text {
                     text: "Notifications"
@@ -82,9 +139,9 @@ BaseOverlay {
                 }
 
                 Rectangle {
-                    visible: root.historyModel.count > 0
-                    width: countText.implicitWidth + 10
-                    height: 18
+                    visible: root.historyModel && root.historyModel.count > 0
+                    Layout.preferredWidth: countText.implicitWidth + 10
+                    Layout.preferredHeight: 18
                     radius: 0
                     color: Theme.bg2
                     border.width: 1
@@ -93,7 +150,7 @@ BaseOverlay {
                     Text {
                         id: countText
                         anchors.centerIn: parent
-                        text: String(root.historyModel.count)
+                        text: root.historyModel ? String(root.historyModel.count) : "0"
                         font.family: "JetBrainsMono Nerd Font Propo"
                         font.pixelSize: 10
                         font.weight: Font.DemiBold
@@ -157,7 +214,7 @@ BaseOverlay {
 
                 // Clear all button
                 Rectangle {
-                    enabled: root.historyModel.count > 0
+                    enabled: root.historyModel && root.historyModel.count > 0
                     opacity: enabled ? 1.0 : 0.4
                     Layout.preferredWidth: clearRow.implicitWidth + 14
                     Layout.preferredHeight: 28
@@ -241,6 +298,7 @@ BaseOverlay {
 
                 onDismissRequested: root.dismissNotificationRequested(notifId)
                 onActionInvoked: (action) => root.invokeActionRequested(notifId, action)
+                onReplyFocusChanged: (focused) => root.hasFocusedReply = focused
             }
 
             // Empty state matching AppLauncherTab & ThemeSwitcherTab
@@ -248,7 +306,7 @@ BaseOverlay {
                 anchors.centerIn: parent
                 width: parent.width
                 height: 110
-                visible: root.historyModel.count === 0
+                visible: !root.historyModel || root.historyModel.count === 0
 
                 ColumnLayout {
                     anchors.centerIn: parent
