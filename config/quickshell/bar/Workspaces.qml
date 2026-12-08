@@ -61,6 +61,7 @@ Item {
             model: 5
 
             readonly property var wsIcons: ["", "", "", "", ""]
+            readonly property var wsIconHorizontalOffset: [0, 0, 0, 0, -0.5]
 
             Rectangle {
                 required property int index
@@ -75,6 +76,7 @@ Item {
                 Text {
                     id: iconText
                     anchors.centerIn: parent
+                    anchors.horizontalCenterOffset: wsRepeater.wsIconHorizontalOffset[parent.index]
                     text: wsRepeater.wsIcons[parent.index] ?? (parent.index + 1)
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 12
