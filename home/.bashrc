@@ -15,8 +15,8 @@ export FZF_DEFAULT_OPTS="
 alias ls='ls -lh --color=auto'
 alias grep='grep --color=auto'
 alias vim='nvim'
-alias lg='lazygit'
-alias ld='lazydocker'
+alias lgit='lazygit'
+alias ldocker='lazydocker'
 alias f='files'
 
 alias tmnew='tmuxifier new-session'
