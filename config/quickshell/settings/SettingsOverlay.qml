@@ -9,6 +9,7 @@ BaseOverlay {
     required property var notifications
 
     property string activeView: "main"
+    property bool viewSwitchAnimating: false
 
     cardWidth: {
         if (activeView === "internet") return internetMenu.desiredWidth;
@@ -25,17 +26,29 @@ BaseOverlay {
     Behavior on cardWidth {
         enabled: root.isOpen
         NumberAnimation {
-            duration: 200
+            duration: 120
             easing.type: Easing.OutCubic
         }
     }
 
     Behavior on cardHeight {
-        enabled: root.isOpen
+        enabled: root.isOpen && root.viewSwitchAnimating
         NumberAnimation {
-            duration: 200
+            duration: 120
             easing.type: Easing.OutCubic
         }
+    }
+
+    Timer {
+        id: viewSwitchTimer
+        interval: 140
+        repeat: false
+        onTriggered: root.viewSwitchAnimating = false
+    }
+
+    onActiveViewChanged: {
+        root.viewSwitchAnimating = true;
+        viewSwitchTimer.restart();
     }
 
     function openTo(viewName: string): void {
@@ -66,6 +79,9 @@ BaseOverlay {
             } else if (activeView === "notifications") {
                 notificationsMenu.onActivated();
             }
+        } else {
+            root.viewSwitchAnimating = false;
+            viewSwitchTimer.stop();
         }
     }
 
@@ -74,6 +90,8 @@ BaseOverlay {
             Qt.callLater(() => {
                 if (!root.visible && !root.isOpen) {
                     root.activeView = "main";
+                    root.viewSwitchAnimating = false;
+                    viewSwitchTimer.stop();
                     audioOutputPicker.expanded = false;
                     internetMenu.resetTransientState();
                 }
@@ -128,7 +146,7 @@ BaseOverlay {
                     Layout.fillWidth: true
                 }
 
-                // Internet & Notifications quick sections on the same row
+                // Internet & Notifications quick action tiles
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 10
@@ -149,6 +167,7 @@ BaseOverlay {
                         }
                         active: netService.internetEnabled
                         subtitle: netService.primaryLabel
+                        badgeText: ""
                         onToggleClicked: netService.toggleInternet()
                         onMenuClicked: root.openTo("internet")
                     }
@@ -180,7 +199,7 @@ BaseOverlay {
             onCloseRequested: root.closeRequested()
         }
 
-        // Notifications Submenu (converted from the standalone notification overlay)
+        // Notifications Submenu
         NotificationCenter {
             id: notificationsMenu
             anchors.fill: parent

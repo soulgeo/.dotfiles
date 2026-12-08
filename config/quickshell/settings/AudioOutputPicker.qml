@@ -6,11 +6,11 @@ import "../themes"
 
 ColumnLayout {
     id: root
-    spacing: (root.expanded || dropdownContainer.height > 0) ? 8 : 0
+    spacing: root.expanded ? 8 : 0
 
     Behavior on spacing {
         NumberAnimation {
-            duration: 180
+            duration: 120
             easing.type: Easing.OutCubic
         }
     }
@@ -138,7 +138,7 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.preferredHeight: root.expanded ? targetHeight : 0
-        visible: root.expanded || height > 0
+        visible: Layout.preferredHeight > 0.5 || root.expanded
         opacity: root.expanded ? 1.0 : 0.0
         clip: true
 
@@ -149,14 +149,14 @@ ColumnLayout {
 
         Behavior on Layout.preferredHeight {
             NumberAnimation {
-                duration: 180
+                duration: 120
                 easing.type: Easing.OutCubic
             }
         }
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 150
+                duration: 120
                 easing.type: Easing.OutCubic
             }
         }

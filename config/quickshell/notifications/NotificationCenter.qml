@@ -90,21 +90,7 @@ Item {
                     Layout.preferredWidth: 28
                     Layout.preferredHeight: 28
                     radius: 0
-                    color: backMouse.containsMouse ? Theme.bg2 : "transparent"
-                    border.width: 1
-                    border.color: backMouse.containsMouse ? Theme.fg : Theme.bg2
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 120
-                        }
-                    }
-
-                    Behavior on border.color {
-                        ColorAnimation {
-                            duration: 120
-                        }
-                    }
+                    color: "transparent"
 
                     Text {
                         anchors.centerIn: parent
@@ -136,26 +122,6 @@ Item {
                     font.weight: Font.DemiBold
                     color: Theme.fg
                     verticalAlignment: Text.AlignVCenter
-                }
-
-                Rectangle {
-                    visible: root.historyModel && root.historyModel.count > 0
-                    Layout.preferredWidth: countText.implicitWidth + 10
-                    Layout.preferredHeight: 18
-                    radius: 0
-                    color: Theme.bg2
-                    border.width: 1
-                    border.color: Theme.accent_dim
-
-                    Text {
-                        id: countText
-                        anchors.centerIn: parent
-                        text: root.historyModel ? String(root.historyModel.count) : "0"
-                        font.family: "JetBrainsMono Nerd Font Propo"
-                        font.pixelSize: 10
-                        font.weight: Font.DemiBold
-                        color: Theme.accent
-                    }
                 }
 
                 Item {

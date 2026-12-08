@@ -119,16 +119,7 @@ Item {
                     Layout.preferredWidth: 28
                     Layout.preferredHeight: 28
                     radius: 0
-                    color: backMouse.containsMouse ? Theme.bg2 : "transparent"
-                    border.width: 1
-                    border.color: backMouse.containsMouse ? Theme.fg : Theme.bg2
-
-                    Behavior on color {
-                        ColorAnimation { duration: 120 }
-                    }
-                    Behavior on border.color {
-                        ColorAnimation { duration: 120 }
-                    }
+                    color: "transparent"
 
                     Text {
                         anchors.centerIn: parent
