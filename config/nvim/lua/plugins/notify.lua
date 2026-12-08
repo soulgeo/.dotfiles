@@ -7,6 +7,8 @@ return {
         notify.setup({
             render = "compact",
             stages = "fade",
+            timeout = 3000,
+            fps = 60,
             background_colour = bg_hex,
         })
         vim.notify = notify
