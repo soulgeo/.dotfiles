@@ -13,5 +13,5 @@ Text {
     font.family: "JetBrainsMono Nerd Font Propo"
     font.pixelSize: 13
     color: Theme.fg
-    text: Qt.formatDateTime(clock.date, "hh:mm AP")
+    text: Qt.formatDateTime(clock.date, "HH:mm")
 }

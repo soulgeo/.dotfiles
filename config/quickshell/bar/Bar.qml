@@ -105,8 +105,17 @@ PanelWindow {
             }
         }
 
-        Workspaces {
+        Rectangle {
+            id: logoDivider
             anchors.left: logoContainer.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 28
+            color: Theme.mode === "dark" ? Qt.lighter(Theme.bg, 1.8) : Qt.darker(Theme.bg, 1.8)
+        }
+
+        Workspaces {
+            anchors.left: logoDivider.right
             anchors.leftMargin: 2
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -118,12 +127,12 @@ PanelWindow {
         Tray {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: rightItems.left
-            anchors.rightMargin: 12
+            anchors.rightMargin: 4
         }
 
         Row {
             id: rightItems
-            anchors.right: parent.right
+            anchors.right: powerDivider.left
             anchors.rightMargin: 0
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
@@ -131,20 +140,33 @@ PanelWindow {
 
             BarButton {
                 anchors.verticalCenter: parent.verticalCenter
+                buttonWidth: 40
                 icon: ""
                 active: root.settingsOpen
                 onClicked: root.settingsClicked()
             }
 
-            BarButton {
-                anchors.verticalCenter: parent.verticalCenter
-                buttonWidth: 46
-                icon: "󰐥"
-                iconColor: Theme.red
-                indicatorOffsetX: -1
-                active: root.powerMenuOpen
-                onClicked: root.powerClicked()
-            }
+        }
+
+        Rectangle {
+            id: powerDivider
+            anchors.right: powerButton.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 28
+            color: Theme.mode === "dark" ? Qt.lighter(Theme.bg, 1.8) : Qt.darker(Theme.bg, 1.8)
+        }
+
+        BarButton {
+            id: powerButton
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            buttonWidth: 46
+            icon: "󰐥"
+            iconColor: Theme.red
+            indicatorOffsetX: -1
+            active: root.powerMenuOpen
+            onClicked: root.powerClicked()
         }
     }
 }
