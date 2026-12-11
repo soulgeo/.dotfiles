@@ -6,10 +6,10 @@ hl.config({
 
 hl.config({
     scrolling = {
-        column_width = 0.49,
+        column_width = 0.5,
         direction = "right",
         fullscreen_on_one_column = true,
-        focus_fit_method = 1,
+        focus_fit_method = 0,
         follow_focus = true,
     }
 })
