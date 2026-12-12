@@ -31,7 +31,9 @@
       "#949494", "#b14242", "#d87c4a", "#e49a44",
       "#4a8b8b", "#a7a7a7", "#b4b4b4", "#d5d5d5"
     ],
-    "cursor": "#d5d5d5"
+    "cursor": "#d5d5d5",
+    "window_border": "#d5d5d5",
+    "window_border_dim": "#858595"
   },
   "nvim": {
     "colorscheme": "ashen",
