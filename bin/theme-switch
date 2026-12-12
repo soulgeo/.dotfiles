@@ -61,8 +61,8 @@ done < <(
              ["mode", ((.mode // "dark") | tostring)],
              ["name", ((.name // "") | tostring)],
              ["cursor", (($c.cursor // $c.fg // "") | tostring)],
-             ["window_border", ($wb | tostring)],
-             ["window_border_dim", ($wbd | tostring)]
+             (if $wb != "" then ["window_border", $wb] else empty end),
+             (if $wbd != "" then ["window_border_dim", $wbd] else empty end)
             ]
             | .[]
             | @tsv
