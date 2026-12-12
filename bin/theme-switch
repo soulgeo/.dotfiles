@@ -53,12 +53,16 @@ while IFS=$'\t' read -r k v; do
 done < <(
     jq -r '
         (.colors // {}) as $c
+        | ($c.window_border // .window_border // $c.accent // "") as $wb
+        | ($c.window_border_dim // .window_border_dim // $c.accent_dim // "") as $wbd
         | (
             [($c | to_entries[] | select(.value | type != "array") | [.key, (.value | tostring)]),
              ($c | to_entries[] | select(.value | type == "array") | .key as $k | (.value | to_entries[] | ["\($k).\(.key)", (.value | tostring)])),
              ["mode", ((.mode // "dark") | tostring)],
              ["name", ((.name // "") | tostring)],
-             ["cursor", ((.colors.cursor // .colors.fg // "") | tostring)]
+             ["cursor", (($c.cursor // $c.fg // "") | tostring)],
+             ["window_border", ($wb | tostring)],
+             ["window_border_dim", ($wbd | tostring)]
             ]
             | .[]
             | @tsv
@@ -217,6 +221,20 @@ render_gtk() {
     fi
 }
 
+render_hypr() {
+    local tpl_path="${TEMPLATES_DIR}/hypr.tpl"
+    local out="${HOME_DIR}/.config/hypr/current_theme.lua"
+    local raw rendered
+
+    [ -f "$tpl_path" ] || return 0
+
+    raw="$(<"$tpl_path")"
+    rendered="$(render_template_str "$raw")"
+    rendered="$(printf '%s' "$rendered" | sed -E 's/\b(rgba?)\([[:space:]]*#/\1(/g')"
+    rendered="${rendered%"${rendered##*[![:space:]]}"}"
+    write_text_atomic "$out" "${rendered}"$'\n'
+}
+
 echo "Switching system theme to: $THEME..."
 
 write_text_atomic "${CACHE_DIR}/current_theme" "${THEME}"$'\n'
@@ -226,6 +244,7 @@ render_ghostty &
 render_tmux &
 render_neovim &
 render_gtk &
+render_hypr &
 
 wait
 echo "Done!"

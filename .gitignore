@@ -1,5 +1,6 @@
 config/nvim/lazy-lock.json
 config/hypr/local.lua
+config/hypr/current_theme.lua
 
 # Active theme symlinks and generated configs
 config/nvim/lua/current-theme.lua

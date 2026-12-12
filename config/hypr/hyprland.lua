@@ -9,3 +9,4 @@ require("layout")
 
 -- Optional
 pcall(require, "local")
+pcall(require, "current_theme")
