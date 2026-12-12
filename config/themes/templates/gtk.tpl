@@ -63,3 +63,59 @@
 @define-color theme_selected_fg_color @accent_fg_color;
 @define-color borders alpha(@window_fg_color, 0.12);
 @define-color unfocused_borders alpha(@window_fg_color, 0.12);
+
+* {
+  border-radius: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+check,
+radio,
+checkbutton check,
+radiobutton radio,
+button,
+entry,
+spinbutton,
+combobox,
+popover,
+popover contents,
+menu,
+.menu,
+.context-menu,
+menuitem,
+menuitem decoration,
+window,
+window decoration,
+headerbar,
+notebook,
+notebook tab {
+  border-radius: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+scale trough,
+scale highlight,
+scale fill,
+progressbar trough,
+progressbar progress {
+  border-radius: 8px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+scale slider {
+  border-radius: 9999px;
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+}r-bottom-left-radius: 0;
+}
