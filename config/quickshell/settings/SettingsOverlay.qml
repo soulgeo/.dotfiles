@@ -7,6 +7,11 @@ BaseOverlay {
     id: root
 
     required property var notifications
+    required property var updates
+    required property var networkService
+    required property var brightnessService
+
+    readonly property var netService: networkService
 
     property string activeView: "main"
     property bool viewSwitchAnimating: false
@@ -74,6 +79,7 @@ BaseOverlay {
     onIsOpenChanged: {
         if (isOpen) {
             netService.refresh();
+            brightnessService.refresh();
             if (activeView === "internet") {
                 internetMenu.onActivated();
             } else if (activeView === "notifications") {
@@ -110,11 +116,6 @@ BaseOverlay {
         }
     }
 
-    NetworkService {
-        id: netService
-        active: root.isOpen
-    }
-
     Item {
         anchors.fill: parent
         clip: true
@@ -135,6 +136,7 @@ BaseOverlay {
 
                 BrightnessSection {
                     Layout.fillWidth: true
+                    brightnessService: root.brightnessService
                 }
 
                 VolumeSection {
@@ -166,7 +168,6 @@ BaseOverlay {
                             return "󰤯";
                         }
                         active: netService.internetEnabled
-                        subtitle: netService.primaryLabel
                         badgeText: ""
                         onToggleClicked: netService.toggleInternet()
                         onMenuClicked: root.openTo("internet")
@@ -176,12 +177,19 @@ BaseOverlay {
                         title: "Notifications"
                         icon: root.notifications.dndEnabled ? "󰪑" : "󰂜"
                         active: !root.notifications.dndEnabled
-                        subtitle: root.notifications.dndEnabled ? "DND" : ""
                         badgeText: root.notifications.notificationCount > 0
                             ? String(root.notifications.notificationCount)
                             : ""
                         onToggleClicked: root.notifications.toggleDnd()
                         onMenuClicked: root.openTo("notifications")
+                    }
+
+                    QuickActionTile {
+                        title: "Updates"
+                        icon: "󰓦"
+                        active: root.updates.enabled
+                        onToggleClicked: root.updates.toggleEnabled()
+                        onMenuClicked: root.openTo("updates")
                     }
                 }
             }

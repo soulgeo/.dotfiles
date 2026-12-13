@@ -139,10 +139,23 @@ Scope {
         }
     }
 
+    NetworkService {
+        id: networkService
+        active: root.activeOverlay === "settings"
+    }
+
+    BrightnessService {
+        id: brightnessService
+        active: root.activeOverlay === "settings"
+    }
+
     Bar {
         launcherOpen: root.activeOverlay === "launcher"
         settingsOpen: root.activeOverlay === "settings"
         powerMenuOpen: root.activeOverlay === "power"
+        networkService: networkService
+        brightnessService: brightnessService
+        dndEnabled: notificationManager.dndEnabled
         onLauncherClicked: root.openLauncherTab(0)
         onSettingsClicked: root.toggleOverlay("settings")
         onPowerClicked: root.toggleOverlay("power")
@@ -159,6 +172,8 @@ Scope {
         id: settingsOverlay
         isOpen: root.activeOverlay === "settings"
         notifications: notificationManager
+        networkService: networkService
+        brightnessService: brightnessService
         onCloseRequested: root.closeOverlays()
     }
 

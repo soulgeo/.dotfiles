@@ -8,7 +8,6 @@ Rectangle {
     required property string title
     required property string icon
     property bool active: false
-    property string subtitle: ""
     property string badgeText: ""
     property color activeIconColor: Theme.fg
     property color activeColor: Qt.lighter(Theme.bg, 1.3)

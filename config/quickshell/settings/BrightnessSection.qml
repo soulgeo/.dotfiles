@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import "../components"
 import "../themes"
 
@@ -8,62 +7,35 @@ ColumnLayout {
     id: brightnessRoot
     spacing: 8
 
-    property int i2cBus: 7
-    property int brightness: 50
-    property int pendingValue: -1
-    property bool initialized: false
+    required property var brightnessService
 
-    Process {
-        id: getProc
-        running: true
-        command: ["ddcutil", "--bus", brightnessRoot.i2cBus.toString(), "--terse", "getvcp", "10"]
+    readonly property int brightness: brightnessService ? brightnessService.brightness : 50
 
-        stdout: SplitParser {
-            onRead: data => {
-                const parts = data.trim().split(/\s+/)
-                if (parts.length >= 4 && !brightnessSlider.pressed) {
-                    const val = parseInt(parts[3], 10)
-                    if (!isNaN(val)) {
-                        brightnessRoot.brightness = val
-                        brightnessSlider.value = val
-                        brightnessRoot.initialized = true
-                    }
-                }
+    Connections {
+        target: brightnessRoot.brightnessService
+
+        function onBrightnessChanged() {
+            if (!brightnessSlider.pressed && brightnessRoot.brightnessService) {
+                brightnessSlider.value = brightnessRoot.brightnessService.brightness
             }
         }
     }
 
-    Process {
-        id: setProc
-        onExited: {
-            if (brightnessRoot.pendingValue !== -1) {
-                const next = brightnessRoot.pendingValue
-                brightnessRoot.pendingValue = -1
-                brightnessRoot.applyBrightness(next)
-            }
+    Component.onCompleted: {
+        if (brightnessRoot.brightnessService) {
+            brightnessSlider.value = brightnessRoot.brightnessService.brightness
         }
-    }
-
-    function applyBrightness(val) {
-        const clamped = Math.max(0, Math.min(100, Math.round(val)))
-        if (setProc.running) {
-            brightnessRoot.pendingValue = clamped
-            return
-        }
-        setProc.command = [
-            "ddcutil",
-            "--bus", brightnessRoot.i2cBus.toString(),
-            "--noverify",
-            "setvcp", "10", clamped.toString()
-        ]
-        setProc.running = true
     }
 
     Timer {
         id: dragTimer
         interval: 60
         repeat: false
-        onTriggered: brightnessRoot.applyBrightness(brightnessSlider.value)
+        onTriggered: {
+            if (brightnessRoot.brightnessService) {
+                brightnessRoot.brightnessService.applyBrightness(brightnessSlider.value)
+            }
+        }
     }
 
     RowLayout {
@@ -90,16 +62,16 @@ ColumnLayout {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
+                        if (!brightnessRoot.brightnessService)
+                            return
                         if (brightnessRoot.brightness > 0) {
                             parent.savedBrightness = brightnessRoot.brightness
-                            brightnessRoot.brightness = 0
                             brightnessSlider.value = 0
-                            brightnessRoot.applyBrightness(0)
+                            brightnessRoot.brightnessService.setBrightness(0)
                         } else {
                             const target = parent.savedBrightness > 0 ? parent.savedBrightness : 50
-                            brightnessRoot.brightness = target
                             brightnessSlider.value = target
-                            brightnessRoot.applyBrightness(target)
+                            brightnessRoot.brightnessService.setBrightness(target)
                         }
                     }
                 }
@@ -116,19 +88,25 @@ ColumnLayout {
             muted: brightnessRoot.brightness <= 0
             value: 50
 
-            onValueChanged: {
-                if (!brightnessRoot.initialized)
+            onMoved: {
+                if (!brightnessRoot.brightnessService)
                     return
-                brightnessRoot.brightness = Math.round(value)
+                brightnessRoot.brightnessService.updatePreview(value)
                 if (pressed) {
                     dragTimer.restart()
+                } else {
+                    dragTimer.stop()
+                    brightnessRoot.brightnessService.applyBrightness(value)
                 }
             }
 
             onPressedChanged: {
+                if (!brightnessRoot.brightnessService)
+                    return
+                brightnessRoot.brightnessService.dragging = pressed
                 if (!pressed) {
                     dragTimer.stop()
-                    brightnessRoot.applyBrightness(value)
+                    brightnessRoot.brightnessService.setBrightness(value)
                 }
             }
         }

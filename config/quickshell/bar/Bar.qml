@@ -9,6 +9,9 @@ PanelWindow {
     property bool launcherOpen: false
     property bool settingsOpen: false
     property bool powerMenuOpen: false
+    required property var networkService
+    required property var brightnessService
+    property bool dndEnabled: false
 
     signal settingsClicked()
     signal powerClicked()
@@ -127,7 +130,7 @@ PanelWindow {
         Tray {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: rightItems.left
-            anchors.rightMargin: 4
+            anchors.rightMargin: 0
         }
 
         Row {
@@ -138,10 +141,11 @@ PanelWindow {
             height: parent.height
             spacing: 2
 
-            BarButton {
+            StatusButton {
                 anchors.verticalCenter: parent.verticalCenter
-                buttonWidth: 40
-                icon: ""
+                networkService: root.networkService
+                brightnessService: root.brightnessService
+                dndEnabled: root.dndEnabled
                 active: root.settingsOpen
                 onClicked: root.settingsClicked()
             }
