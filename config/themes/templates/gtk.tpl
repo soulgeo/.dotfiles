@@ -4,37 +4,37 @@
 @define-color accent_fg_color {{bg}};
 
 /* Main window & views */
-@define-color window_bg_color {{bg}};
+@define-color window_bg_color alpha({{bg}}, 0.85);
 @define-color window_fg_color {{fg}};
 
-@define-color view_bg_color {{bg2}};
+@define-color view_bg_color transparent;
 @define-color view_fg_color {{fg}};
 
 /* Headerbars & popovers */
-@define-color headerbar_bg_color {{bg2}};
+@define-color headerbar_bg_color transparent;
 @define-color headerbar_fg_color {{fg}};
-@define-color headerbar_backdrop_color {{bg2}};
-@define-color headerbar_border_color {{bg2}};
-@define-color headerbar_shade_color alpha({{bg2}}, 0.36);
+@define-color headerbar_backdrop_color transparent;
+@define-color headerbar_border_color alpha({{fg}}, 0.12);
+@define-color headerbar_shade_color transparent;
 
-@define-color popover_bg_color {{bg2}};
+@define-color popover_bg_color alpha({{bg}}, 0.90);
 @define-color popover_fg_color {{fg}};
 
 /* Cards & dialogs */
-@define-color card_bg_color {{bg2}};
+@define-color card_bg_color alpha({{bg2}}, 0.45);
 @define-color card_fg_color {{fg}};
-@define-color dialog_bg_color {{bg2}};
+@define-color dialog_bg_color alpha({{bg}}, 0.90);
 @define-color dialog_fg_color {{fg}};
 
 /* Sidebars & unfocused backdrop states */
-@define-color sidebar_bg_color {{bg2}};
+@define-color sidebar_bg_color transparent;
 @define-color sidebar_fg_color {{fg}};
-@define-color sidebar_backdrop_color {{bg2}};
+@define-color sidebar_backdrop_color transparent;
 @define-color sidebar_border_color alpha({{fg}}, 0.12);
 
-@define-color secondary_sidebar_bg_color {{bg2}};
+@define-color secondary_sidebar_bg_color transparent;
 @define-color secondary_sidebar_fg_color {{fg}};
-@define-color secondary_sidebar_backdrop_color {{bg2}};
+@define-color secondary_sidebar_backdrop_color transparent;
 @define-color secondary_sidebar_border_color alpha({{fg}}, 0.12);
 
 /* Semantic status */
@@ -61,17 +61,36 @@
 @define-color theme_unfocused_text_color @view_fg_color;
 @define-color theme_selected_bg_color @accent_bg_color;
 @define-color theme_selected_fg_color @accent_fg_color;
-@define-color borders alpha(@window_fg_color, 0.12);
-@define-color unfocused_borders alpha(@window_fg_color, 0.12);
+@define-color borders alpha({{fg}}, 0.12);
+@define-color unfocused_borders alpha({{fg}}, 0.12);
 
-* {
-  border-radius: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
+/* Single 0.85 layer on the root window; inner panes stay transparent */
+window,
+window.background,
+window.csd,
+.background {
+  background-color: alpha({{bg}}, 0.85);
 }
 
+.navigation-sidebar,
+.sidebar,
+placessidebar,
+headerbar,
+.titlebar,
+scrolledwindow,
+columnview,
+listview,
+.view {
+  background-color: transparent;
+}
+
+popover.background > contents,
+popover > contents {
+  background-color: alpha({{bg}}, 0.90);
+}
+
+/* Sharp corners */
+*,
 check,
 radio,
 checkbutton check,
@@ -117,5 +136,4 @@ scale slider {
   border-top-right-radius: 9999px;
   border-bottom-right-radius: 9999px;
   border-bottom-left-radius: 9999px;
-}r-bottom-left-radius: 0;
 }
