@@ -1,0 +1,20 @@
+# Fonts
+font-family = JetBrains Mono Nerd Font
+font-size = 13
+font-feature = -calt
+font-feature = -liga
+font-feature = -dlig
+
+# Window
+window-padding-x = 16
+window-padding-y = 16
+background-opacity = 0.9
+background-blur = 20
+
+# Dialogs
+confirm-close-surface = false
+app-notifications = false
+resize-overlay = never
+
+# Theme
+config-file = ?current-theme
