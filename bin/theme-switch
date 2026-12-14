@@ -53,8 +53,8 @@ while IFS=$'\t' read -r k v; do
 done < <(
     jq -r '
         (.colors // {}) as $c
-        | ($c.window_border // .window_border // $c.accent // "") as $wb
-        | ($c.window_border_dim // .window_border_dim // $c.accent_dim // "") as $wbd
+        | ($c.window_border // .window_border // $c.fg // "") as $wb
+        | ($c.window_border_dim // .window_border_dim // $c.fg // "") as $wbd
         | (
             [($c | to_entries[] | select(.value | type != "array") | [.key, (.value | tostring)]),
              ($c | to_entries[] | select(.value | type == "array") | .key as $k | (.value | to_entries[] | ["\($k).\(.key)", (.value | tostring)])),
