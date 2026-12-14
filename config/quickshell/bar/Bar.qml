@@ -127,19 +127,17 @@ PanelWindow {
             anchors.centerIn: parent
         }
 
-        Tray {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.right: rightItems.left
-            anchors.rightMargin: 0
-        }
-
         Row {
             id: rightItems
             anchors.right: powerDivider.left
-            anchors.rightMargin: 0
+            anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
-            spacing: 2
+            spacing: 0
+
+            Tray {
+                anchors.verticalCenter: parent.verticalCenter
+            }
 
             StatusButton {
                 anchors.verticalCenter: parent.verticalCenter
@@ -150,6 +148,10 @@ PanelWindow {
                 onClicked: root.settingsClicked()
             }
 
+            BatteryButton {
+                id: batteryButton
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
 
         Rectangle {
