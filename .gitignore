@@ -5,3 +5,4 @@ config/ghostty/current-theme
 config/nvim/lua/current-theme.lua
 config/yazi-nvim/theme.toml
 config/yazi/theme.toml
+config/quickshell/.qmlls.ini
