@@ -13,6 +13,11 @@ hl.device({
     sensitivity = -0.7,
 })
 
+hl.device({
+    name = "alpsps/2-alps-dualpoint-touchpad",
+    sensitivity = -0.2,
+})
+
 hl.config({
     input = {
         kb_layout = "us,gr",
