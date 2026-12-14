@@ -4,6 +4,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import "../themes"
+import "../config"
 
 Item {
     id: root
@@ -86,7 +87,7 @@ Item {
         applyWallpaperProc.command = [
             "awww", "img", filePath,
             "--transition-type", "fade",
-            "--transition-fps", "144",
+            "--transition-fps", Config.fps,
             "--transition-duration", "0.2"
         ];
         applyWallpaperProc.running = false;
