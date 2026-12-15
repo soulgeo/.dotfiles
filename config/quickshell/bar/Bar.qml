@@ -157,6 +157,7 @@ PanelWindow {
             BatteryButton {
                 id: batteryButton
                 anchors.verticalCenter: parent.verticalCenter
+                iconSlotWidth: 32
             }
         }
 
