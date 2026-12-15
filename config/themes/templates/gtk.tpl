@@ -64,11 +64,10 @@
 @define-color borders alpha({{fg}}, 0.12);
 @define-color unfocused_borders alpha({{fg}}, 0.12);
 
-/* Single 0.85 layer on the root window; inner panes stay transparent */
+/* Root window 0.85 layer on non-Ghostty windows; inner panes transparent */
 window,
 window.background,
-window.csd,
-.background {
+window.csd {
   background-color: alpha({{bg}}, 0.85);
 }
 
