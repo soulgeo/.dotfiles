@@ -136,7 +136,7 @@ PanelWindow {
         Row {
             id: rightItems
             anchors.right: powerDivider.left
-            anchors.rightMargin: 10
+            anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
             spacing: 0
