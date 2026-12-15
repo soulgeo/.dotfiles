@@ -47,12 +47,11 @@ Item {
 
     function batteryIconFor(pct, charging) {
         if (charging) return "";
-        if (pct >= 90) return "";
-        if (pct >= 75) return "";
-        if (pct >= 50) return "";
-        if (pct >= 25) return "";
-        if (pct >= 10) return "";
-        return "󰂃";
+        if (pct >= 80) return "";
+        if (pct >= 60) return "";
+        if (pct >= 30) return "";
+        if (pct >= 10) return "";
+        return "";
     }
 
     visible: hasLaptopBattery
