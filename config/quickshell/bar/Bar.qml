@@ -7,15 +7,18 @@ PanelWindow {
     id: root
 
     property bool launcherOpen: false
+    property bool homeOpen: false
     property bool settingsOpen: false
     property bool powerMenuOpen: false
     required property var networkService
     required property var brightnessService
+    required property var mprisService
     property bool dndEnabled: false
 
     signal settingsClicked()
     signal powerClicked()
     signal launcherClicked()
+    signal homeClicked()
     signal emptyClicked()
 
     anchors.top: true
@@ -123,8 +126,11 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        Clock {
+        Home {
             anchors.centerIn: parent
+            active: root.homeOpen
+            isPlaying: root.mprisService ? root.mprisService.isPlaying : false
+            onClicked: root.homeClicked()
         }
 
         Row {

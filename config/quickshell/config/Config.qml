@@ -7,6 +7,7 @@ Singleton {
     id: root
 
     property alias fps: adapter.fps
+    property alias weatherLocation: adapter.weatherLocation
 
     FileView {
         id: configFile
@@ -18,6 +19,7 @@ Singleton {
             id: adapter
 
             property string fps: "60"
+            property string weatherLocation: ""
         }
     }
 }

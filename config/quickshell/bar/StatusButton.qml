@@ -12,7 +12,7 @@ Item {
     property int iconSize: 15
     property int iconSlotWidth: 18
     property int iconSpacing: 10
-    property int horizontalPadding: 10
+    property int horizontalPadding: 5
 
     signal clicked()
 

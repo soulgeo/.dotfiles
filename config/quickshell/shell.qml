@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import "bar"
+import "home"
 import "settings"
 import "power"
 import "launcher"
@@ -96,6 +97,10 @@ Scope {
                 root.toggleSettingsMenu("main");
                 return;
             }
+            if (key === "home") {
+                root.toggleOverlay("home");
+                return;
+            }
             root.toggleOverlay(name);
         }
 
@@ -131,6 +136,10 @@ Scope {
                 root.openSettingsMenu("main");
                 return;
             }
+            if (key === "home") {
+                root.activeOverlay = "home";
+                return;
+            }
             root.activeOverlay = name;
         }
 
@@ -149,17 +158,30 @@ Scope {
         active: root.activeOverlay === "settings"
     }
 
+    MprisService {
+        id: mprisService
+    }
+
     Bar {
         launcherOpen: root.activeOverlay === "launcher"
+        homeOpen: root.activeOverlay === "home"
         settingsOpen: root.activeOverlay === "settings"
         powerMenuOpen: root.activeOverlay === "power"
         networkService: networkService
         brightnessService: brightnessService
+        mprisService: mprisService
         dndEnabled: notificationManager.dndEnabled
         onLauncherClicked: root.openLauncherTab(0)
+        onHomeClicked: root.toggleOverlay("home")
         onSettingsClicked: root.toggleOverlay("settings")
         onPowerClicked: root.toggleOverlay("power")
         onEmptyClicked: root.closeOverlays()
+    }
+
+    HomeOverlay {
+        isOpen: root.activeOverlay === "home"
+        mprisService: mprisService
+        onCloseRequested: root.closeOverlays()
     }
 
     LauncherOverlay {
