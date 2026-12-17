@@ -62,7 +62,7 @@ hl.window_rule({
         class = "^(music\\.player)$",
     },
     float = true,
-    size = "720 720",
+    size = { "monitor_w * 0.8", "monitor_h * 0.8"},
     center = true,
     workspace = "special:music",
 })

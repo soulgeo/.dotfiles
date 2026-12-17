@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import "../common"
 import "../components"
 import "../themes"
@@ -15,6 +16,11 @@ BaseOverlay {
     alignment: "top-center"
 
     property real displayPosition: 0
+    property bool waveformDragging: false
+
+    readonly property real trackLength: (root.mprisService && root.mprisService.length > 0)
+        ? root.mprisService.length
+        : 1
 
     function formatDuration(sec: real): string {
         if (isNaN(sec) || sec < 0) return "0:00";
@@ -31,9 +37,20 @@ BaseOverlay {
     }
 
     function syncPosition(): void {
-        if (mprisService && !timelineSlider.pressed) {
+        if (mprisService && !root.waveformDragging) {
             root.displayPosition = mprisService.position;
         }
+    }
+
+    function openMusicPlayer(): void {
+        musicPlayerProc.running = false;
+        musicPlayerProc.running = true;
+        root.closeRequested();
+    }
+
+    Process {
+        id: musicPlayerProc
+        command: ["sh", "-c", "$HOME/dots/config/hypr/scripts/music-player.sh"]
     }
 
     WeatherService {
@@ -61,7 +78,7 @@ BaseOverlay {
     Timer {
         id: positionTimer
         interval: 500
-        running: root.isOpen && root.mprisService && root.mprisService.isPlaying && !timelineSlider.pressed
+        running: root.isOpen && root.mprisService && root.mprisService.isPlaying && !root.waveformDragging
         repeat: true
         onTriggered: root.syncPosition()
     }
@@ -77,13 +94,13 @@ BaseOverlay {
         if (event.key === Qt.Key_Q) {
             root.closeRequested();
             event.accepted = true;
-        } else if (event.key === Qt.Key_Space && mprisService && mprisService.hasPlayer) {
+        } else if (event.key === Qt.Key_Space && mprisService) {
             mprisService.togglePlaying();
             event.accepted = true;
-        } else if (event.key === Qt.Key_N && mprisService && mprisService.hasPlayer) {
+        } else if (event.key === Qt.Key_N && mprisService) {
             mprisService.next();
             event.accepted = true;
-        } else if (event.key === Qt.Key_P && mprisService && mprisService.hasPlayer) {
+        } else if (event.key === Qt.Key_P && mprisService) {
             mprisService.previous();
             event.accepted = true;
         }
@@ -323,7 +340,7 @@ BaseOverlay {
             color: Theme.bg2
         }
 
-        // Right Column: MPRIS Music Player
+        // Right Column: MPD Music Player
         Item {
             Layout.preferredWidth: 0
             Layout.fillWidth: true
@@ -332,7 +349,6 @@ BaseOverlay {
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 12
-                visible: root.mprisService && root.mprisService.hasPlayer
 
                 // Album Art + Track Metadata
                 RowLayout {
@@ -367,6 +383,12 @@ BaseOverlay {
                             font.pixelSize: 32
                             color: Theme.grey
                         }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.openMusicPlayer()
+                        }
                     }
 
                     ColumnLayout {
@@ -374,44 +396,18 @@ BaseOverlay {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 4
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Text {
-                                text: root.mprisService
-                                    ? `󰎆 ${root.mprisService.playerIdentity}`
-                                    : ""
-                                font.family: "JetBrainsMono Nerd Font Propo"
-                                font.pixelSize: 11
-                                color: Theme.accent
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-
-                            Text {
-                                visible: root.mprisService && root.mprisService.playerCount > 1
-                                text: "󰒡"
-                                font.family: "JetBrainsMono Nerd Font Propo"
-                                font.pixelSize: 13
-                                color: switchHover.hovered ? Theme.fg : Theme.grey
-
-                                HoverHandler { id: switchHover }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.mprisService.selectNextPlayer()
-                                }
-                            }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.openMusicPlayer()
                         }
 
                         Text {
                             text: (root.mprisService && root.mprisService.trackTitle !== "")
                                 ? root.mprisService.trackTitle
-                                : "Unknown Track"
+                                : ""
                             font.family: "JetBrainsMono Nerd Font Propo"
-                            font.pixelSize: 15
+                            font.pixelSize: 17
                             font.weight: Font.DemiBold
                             color: Theme.fg
                             elide: Text.ElideRight
@@ -423,9 +419,9 @@ BaseOverlay {
                         Text {
                             text: (root.mprisService && root.mprisService.trackArtist !== "")
                                 ? root.mprisService.trackArtist
-                                : "Unknown Artist"
+                                : ""
                             font.family: "JetBrainsMono Nerd Font Propo"
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                             color: Theme.grey
                             elide: Text.ElideRight
                             Layout.fillWidth: true
@@ -445,65 +441,23 @@ BaseOverlay {
 
                 Item { Layout.fillHeight: true }
 
-                // Timeline Slider + Durations
-                ColumnLayout {
+                // Amberol-Style Tapered Waveform Scrubber + Durations
+                WaveformScrubber {
+                    id: timelineWaveform
                     Layout.fillWidth: true
-                    spacing: 2
+                    value: root.displayPosition
+                    maximumValue: root.trackLength
+                    interactive: root.mprisService !== null
+                    active: root.mprisService !== null && root.mprisService.isPlaying
+                    seedText: root.mprisService ? root.mprisService.trackTitle : ""
 
-                    StyledSlider {
-                        id: timelineSlider
-                        Layout.fillWidth: true
-                        from: 0
-                        to: (root.mprisService && root.mprisService.length > 0)
-                            ? root.mprisService.length
-                            : 1
-                        stepSize: 0
-                        trackHeight: 5
-                        trackGap: 8
-                        handleWidth: 4
-                        handleHeight: 16
-                        enabled: root.mprisService
-                            && root.mprisService.canSeek
-                            && root.mprisService.lengthSupported
-                            && root.mprisService.length > 0
-                        muted: !root.mprisService || !root.mprisService.isPlaying
-
-                        Binding {
-                            target: timelineSlider
-                            property: "value"
-                            value: root.displayPosition
-                            when: !timelineSlider.pressed
-                        }
-
-                        onPressedChanged: {
-                            if (!pressed && root.mprisService && enabled) {
-                                root.displayPosition = value;
-                                root.mprisService.seekTo(value);
-                            }
-                        }
+                    onDragStateChanged: (dragging) => {
+                        root.waveformDragging = dragging;
                     }
 
-                    RowLayout {
-                        Layout.fillWidth: true
-
-                        Text {
-                            text: root.formatDuration(
-                                timelineSlider.pressed ? timelineSlider.value : root.displayPosition
-                            )
-                            font.family: "JetBrainsMono Nerd Font Propo"
-                            font.pixelSize: 11
-                            color: Theme.grey
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        Text {
-                            text: (root.mprisService && root.mprisService.lengthSupported && root.mprisService.length > 0)
-                                ? root.formatDuration(root.mprisService.length)
-                                : "--:--"
-                            font.family: "JetBrainsMono Nerd Font Propo"
-                            font.pixelSize: 11
-                            color: Theme.grey
+                    onSeekRequested: (seconds) => {
+                        if (root.mprisService) {
+                            root.mprisService.seekTo(seconds);
                         }
                     }
                 }
@@ -515,54 +469,22 @@ BaseOverlay {
 
                     TransportButton {
                         icon: "󰒮"
-                        enabled: root.mprisService && root.mprisService.canGoPrevious
+                        enabled: root.mprisService !== null
                         onClicked: root.mprisService.previous()
                     }
 
                     TransportButton {
                         icon: (root.mprisService && root.mprisService.isPlaying) ? "󰏤" : "󰐊"
                         primary: true
-                        enabled: root.mprisService && root.mprisService.canTogglePlaying
+                        enabled: root.mprisService !== null
                         onClicked: root.mprisService.togglePlaying()
                     }
 
                     TransportButton {
                         icon: "󰒭"
-                        enabled: root.mprisService && root.mprisService.canGoNext
+                        enabled: root.mprisService !== null
                         onClicked: root.mprisService.next()
                     }
-                }
-            }
-
-            // Empty State (no MPRIS player active)
-            ColumnLayout {
-                anchors.centerIn: parent
-                spacing: 8
-                visible: !root.mprisService || !root.mprisService.hasPlayer
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "󰎊"
-                    font.family: "JetBrainsMono Nerd Font Propo"
-                    font.pixelSize: 36
-                    color: Theme.grey
-                }
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "No media playing"
-                    font.family: "JetBrainsMono Nerd Font Propo"
-                    font.pixelSize: 14
-                    font.weight: Font.Medium
-                    color: Theme.fg
-                }
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "Start a player to control playback"
-                    font.family: "JetBrainsMono Nerd Font Propo"
-                    font.pixelSize: 11
-                    color: Theme.grey
                 }
             }
         }

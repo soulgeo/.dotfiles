@@ -1,102 +1,380 @@
 import QtQuick
-import Quickshell.Services.Mpris
+import Qt.labs.platform
+import Quickshell.Io
 
 Item {
     id: root
     visible: false
 
-    property string preferredPlayerName: ""
-
-    readonly property var players: Mpris.players.values
-
-    readonly property MprisPlayer activePlayer: {
-        const list = root.players;
-        if (!list || list.length === 0) return null;
-
-        // Always prioritize an actively playing player
-        for (let i = 0; i < list.length; i++) {
-            const p = list[i];
-            if (p && p.isPlaying) return p;
-        }
-
-        // Next, respect manual selection if still present
-        if (root.preferredPlayerName !== "") {
-            for (let i = 0; i < list.length; i++) {
-                const p = list[i];
-                if (p && p.dbusName === root.preferredPlayerName) return p;
-            }
-        }
-
-        // Next, prefer a paused player or one with a track title
-        for (let i = 0; i < list.length; i++) {
-            const p = list[i];
-            if (p && (p.playbackState === MprisPlaybackState.Paused || p.trackTitle !== "")) {
-                return p;
-            }
-        }
-
-        return list[0] || null;
+    property string host: "127.0.0.1"
+    property int port: 6600
+    property string preferredPlayerName: "MPD"
+    property string musicDirectory: {
+        const loc = String(StandardPaths.writableLocation(StandardPaths.MusicLocation) || "");
+        if (loc.startsWith("file://")) return loc.slice(7);
+        return loc !== "" ? loc : "";
     }
 
-    readonly property bool hasPlayer: activePlayer !== null
-    readonly property int playerCount: players ? players.length : 0
-    readonly property bool isPlaying: activePlayer ? activePlayer.isPlaying : false
-    readonly property string playerIdentity: activePlayer ? (activePlayer.identity || "Player") : ""
-    readonly property string trackTitle: activePlayer ? (activePlayer.trackTitle || "") : ""
-    readonly property string trackArtist: activePlayer ? (activePlayer.trackArtist || "") : ""
-    readonly property string trackAlbum: activePlayer ? (activePlayer.trackAlbum || "") : ""
-    readonly property string trackArtUrl: activePlayer ? (activePlayer.trackArtUrl || "") : ""
+    property string _mpdState: "stop"
+    property bool _hasSong: false
+    property real _elapsed: 0
+    property real _duration: 0
+    property string _title: ""
+    property string _artist: ""
+    property string _album: ""
+    property string _file: ""
+    property string _artUrl: ""
+    property var _peaks: []
+    property bool _connected: false
 
-    readonly property bool canControl: activePlayer ? activePlayer.canControl : false
-    readonly property bool canTogglePlaying: activePlayer
-        ? (activePlayer.canTogglePlaying || activePlayer.canPlay || activePlayer.canPause)
-        : false
-    readonly property bool canGoNext: activePlayer ? activePlayer.canGoNext : false
-    readonly property bool canGoPrevious: activePlayer ? activePlayer.canGoPrevious : false
-    readonly property bool canSeek: activePlayer ? activePlayer.canSeek : false
+    readonly property var activePlayer: root._connected ? root : null
+    readonly property bool hasPlayer: root._connected
+    readonly property int playerCount: root._connected ? 1 : 0
+    readonly property bool isPlaying: root._connected && root._mpdState === "play"
+    readonly property string playerIdentity: "MPD"
+    readonly property string trackTitle: root._connected ? root._title : ""
+    readonly property string trackArtist: root._connected ? root._artist : ""
+    readonly property string trackAlbum: root._connected ? root._album : ""
+    readonly property string trackArtUrl: root._connected ? root._artUrl : ""
+    readonly property var trackPeaks: root._connected ? root._peaks : []
 
-    readonly property bool lengthSupported: activePlayer ? activePlayer.lengthSupported : false
-    readonly property real length: (activePlayer && activePlayer.length > 0) ? activePlayer.length : 0
-    readonly property bool positionSupported: activePlayer ? activePlayer.positionSupported : false
-    readonly property real position: (activePlayer && activePlayer.position >= 0) ? activePlayer.position : 0
+    readonly property bool canControl: root._connected
+    readonly property bool canTogglePlaying: root._connected
+    readonly property bool canGoNext: root._connected
+    readonly property bool canGoPrevious: root._connected
+    readonly property bool canSeek: root._connected && root._duration > 0
+
+    readonly property bool lengthSupported: root._connected && root._duration > 0
+    readonly property real length: root._connected ? Math.max(0, root._duration) : 0
+    readonly property bool positionSupported: root._connected && root._duration > 0
+    readonly property real position: root._connected ? Math.max(0, root._elapsed) : 0
+
+    readonly property var _mpcEnv: ({ "MPD_HOST": root.host, "MPD_PORT": String(root.port) })
+
+    function _parseTimeToSec(t: string): real {
+        if (!t) return 0;
+        const parts = t.split(":");
+        if (parts.length === 2) return (parseInt(parts[0], 10) || 0) * 60 + (parseFloat(parts[1]) || 0);
+        if (parts.length === 3) return (parseInt(parts[0], 10) || 0) * 3600 + (parseInt(parts[1], 10) || 0) * 60 + (parseFloat(parts[2]) || 0);
+        return parseFloat(t) || 0;
+    }
+
+    function _basename(path: string): string {
+        if (!path) return "";
+        const idx = path.lastIndexOf("/");
+        return idx >= 0 ? path.slice(idx + 1) : path;
+    }
+
+    function _slug(str: string): string {
+        return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    }
+
+    function _cacheKeyForTrack(artist: string, album: string, relFile: string): string {
+        const a = _slug(artist);
+        const al = _slug(album);
+        if (a || al) {
+            return `${a}_${al}`.slice(0, 80);
+        }
+        const slashIdx = relFile.lastIndexOf("/");
+        const dirPart = slashIdx >= 0 ? relFile.slice(0, slashIdx) : relFile;
+        return (_slug(dirPart) || "track").slice(0, 80);
+    }
+
+    function _extractCoverArt(relFile: string, artist: string, album: string): void {
+        const cleanFile = (relFile || "").replace(/^\/+/, "");
+        if (!cleanFile) return;
+
+        const key = _cacheKeyForTrack(artist, album, cleanFile);
+        const outPath = `/tmp/quickshell_mpd_art_${key}.jpg`;
+        const baseDir = root.musicDirectory.replace(/\/+$/, "");
+        const fullTrackPath = baseDir ? `${baseDir}/${cleanFile}` : "";
+
+        if (artProc.running) {
+            artProc.running = false;
+        }
+
+        artProc.command = [
+            "sh", "-c",
+            'out="$1"; track="$2"; rel="$3"; ' +
+            'if [ -s "$out" ]; then printf "file://%s\\n" "$out"; exit 0; fi; ' +
+            'tmp="${out}.part.$$"; rm -f "$tmp"; ' +
+            'if [ -n "$track" ] && [ -f "$track" ] && command -v ffmpeg >/dev/null 2>&1; then ' +
+            '  if ffmpeg -loglevel error -y -i "$track" -an -vcodec copy "$tmp" 2>/dev/null && [ -s "$tmp" ]; then ' +
+            '    mv -f "$tmp" "$out"; printf "file://\%s\\n" "$out"; exit 0; ' +
+            '  fi; ' +
+            'fi; ' +
+            'if command -v mpc >/dev/null 2>&1; then ' +
+            '  if mpc readpicture "$rel" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then ' +
+            '    mv -f "$tmp" "$out"; printf "file://\%s\\n" "$out"; exit 0; ' +
+            '  fi; ' +
+            'fi; ' +
+            'rm -f "$tmp"',
+            "sh", outPath, fullTrackPath, cleanFile
+        ];
+        artProc.running = true;
+    }
+
+    Process {
+        id: artProc
+        environment: root._mpcEnv
+        stdout: StdioCollector {
+            id: artCollector
+            onStreamFinished: {
+                const found = (artCollector.text || "").trim();
+                if (found !== "" && root._artUrl !== found) {
+                    root._artUrl = found;
+                }
+            }
+        }
+    }
+
+    function _extractWaveformPeaks(relFile: string): void {
+        const cleanFile = (relFile || "").replace(/^\/+/, "");
+        const baseDir = root.musicDirectory.replace(/\/+$/, "");
+        const fullTrackPath = baseDir ? `${baseDir}/${cleanFile}` : "";
+        if (!cleanFile || !fullTrackPath) {
+            root._peaks = [];
+            return;
+        }
+
+        const barCount = 58;
+        peakProc.running = false;
+        peakProc.command = [
+            "python3", "-c",
+            "import subprocess, sys, struct\n" +
+            "track, bars = sys.argv[1], int(sys.argv[2])\n" +
+            "try:\n" +
+            "    p = subprocess.run(['ffmpeg', '-v', 'error', '-i', track, '-ac', '1', '-ar', '2000', '-f', 's16le', '-'], capture_output=True, check=True)\n" +
+            "except Exception:\n" +
+            "    sys.exit(0)\n" +
+            "data = p.stdout\n" +
+            "n = len(data) // 2\n" +
+            "if n <= 0:\n" +
+            "    sys.exit(0)\n" +
+            "samples = [abs(v[0]) / 32768.0 for v in struct.iter_unpack('<h', data[:n*2])]\n" +
+            "out = []\n" +
+            "for b in range(bars):\n" +
+            "    s = (b * n) // bars\n" +
+            "    e = ((b + 1) * n) // bars\n" +
+            "    if e <= s: e = min(n, s + 1)\n" +
+            "    chunk = samples[s:e]\n" +
+            "    out.append(max(chunk) if chunk else 0.0)\n" +
+            "m = max(out) if out else 0.0\n" +
+            "if m <= 0.0:\n" +
+            "    sys.exit(0)\n" +
+            "print(','.join(f'{x/m:.4f}' for x in out))\n",
+            fullTrackPath, String(barCount)
+        ];
+        peakProc.running = true;
+    }
+
+    Process {
+        id: peakProc
+        environment: root._mpcEnv
+        stdout: StdioCollector {
+            id: peakCollector
+            onStreamFinished: {
+                const raw = (peakCollector.text || "").trim();
+                if (!raw) {
+                    root._peaks = [];
+                    return;
+                }
+                const parts = raw.split(",");
+                const arr = [];
+                for (let i = 0; i < parts.length; i++) {
+                    const num = parseFloat(parts[i]);
+                    arr.push(isNaN(num) ? 0 : Math.max(0, Math.min(1, num)));
+                }
+                root._peaks = arr;
+            }
+        }
+    }
+
+    Timer {
+        id: refreshDebounce
+        interval: 50
+        repeat: false
+        onTriggered: {
+            if (!statusProc.running) {
+                statusProc.running = true;
+            }
+        }
+    }
+
+    function refreshState(): void {
+        refreshDebounce.restart();
+    }
+
+    Process {
+        id: statusProc
+        running: true
+        environment: root._mpcEnv
+        command: ["mpc", "-f", "%artist%\t%album%\t%title%\t%file%", "status"]
+
+        stdout: StdioCollector {
+            id: statusCollector
+            onStreamFinished: {
+                const lines = (statusCollector.text || "").split("\n");
+                let sawStateLine = false;
+                let nextArtist = root._artist;
+                let nextAlbum = root._album;
+                let nextTitle = root._title;
+                let nextFile = root._file;
+                let nextState = root._mpdState;
+                let nextHasSong = root._hasSong;
+                let nextDuration = root._duration;
+                let nextElapsed = root._elapsed;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (!line.trim()) continue;
+
+                    if (line.indexOf("\t") !== -1) {
+                        const cols = line.split("\t");
+                        const artist = (cols[0] || "").trim();
+                        const album = (cols[1] || "").trim();
+                        const title = (cols[2] || "").trim();
+                        const file = (cols[3] || "").trim();
+                        nextArtist = artist;
+                        nextAlbum = album;
+                        nextTitle = title !== "" ? title : root._basename(file);
+                        nextFile = file;
+                    } else {
+                        const trimmed = line.trim();
+                        if (trimmed.startsWith("[playing]") || trimmed.startsWith("[paused]")) {
+                            sawStateLine = true;
+                            nextState = trimmed.startsWith("[playing]") ? "play" : "pause";
+                            nextHasSong = true;
+
+                            const timeMatch = trimmed.match(/(\d+:\d+(?::\d+)?)\/(\d+:\d+(?::\d+)?)/);
+                            if (timeMatch) {
+                                const parsedDur = root._parseTimeToSec(timeMatch[2]);
+                                if (parsedDur > 0) nextDuration = parsedDur;
+                                if (!seekGraceTimer.running) {
+                                    nextElapsed = root._parseTimeToSec(timeMatch[1]);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                root._connected = true;
+                if (!sawStateLine && lines.some(l => l.trim().startsWith("volume:"))) {
+                    nextState = "stop";
+                    nextHasSong = false;
+                }
+
+                const fileChanged = nextFile !== root._file;
+                root._artist = nextArtist;
+                root._album = nextAlbum;
+                root._title = nextTitle;
+                root._file = nextFile;
+                root._duration = nextDuration;
+                if (!seekGraceTimer.running) {
+                    root._elapsed = nextElapsed;
+                }
+                root._mpdState = nextState;
+                root._hasSong = nextHasSong;
+
+                if (fileChanged || (nextFile !== "" && root._artUrl === "")) {
+                    root._extractCoverArt(nextFile, nextArtist, nextAlbum);
+                }
+                if (fileChanged || (nextFile !== "" && root._peaks.length === 0)) {
+                    root._extractWaveformPeaks(nextFile);
+                }
+            }
+        }
+
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                root._connected = false;
+                root._mpdState = "stop";
+                root._hasSong = false;
+                root._file = "";
+                root._artUrl = "";
+                root._peaks = [];
+            }
+        }
+    }
+
+    Timer {
+        id: seekGraceTimer
+        interval: 400
+        repeat: false
+    }
+
+    Process {
+        id: actionProc
+        environment: root._mpcEnv
+        command: ["mpc", "toggle"]
+        onExited: _ => root.refreshState()
+    }
+
+    function _runAction(args: var): void {
+        actionProc.running = false;
+        actionProc.command = ["mpc"].concat(args);
+        actionProc.running = true;
+    }
+
+    Process {
+        id: idleProc
+        running: true
+        environment: root._mpcEnv
+        command: ["mpc", "idleloop", "player", "mixer", "options"]
+        stdout: SplitParser {
+            onRead: _ => root.refreshState()
+        }
+        onExited: _ => {
+            root._connected = false;
+            reconnectTimer.running = true;
+        }
+    }
+
+    Timer {
+        id: reconnectTimer
+        interval: 3000
+        repeat: false
+        onTriggered: {
+            idleProc.running = false;
+            idleProc.running = true;
+            root.refreshState();
+        }
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.isPlaying && !seekGraceTimer.running
+        onTriggered: {
+            root._elapsed = root._duration > 0
+                ? Math.min(root._duration, root._elapsed + 1)
+                : root._elapsed + 1;
+        }
+    }
 
     function togglePlaying(): void {
-        if (!activePlayer || !canTogglePlaying) return;
-        if (activePlayer.canTogglePlaying) {
-            activePlayer.togglePlaying();
-        } else if (activePlayer.isPlaying && activePlayer.canPause) {
-            activePlayer.pause();
-        } else if (!activePlayer.isPlaying && activePlayer.canPlay) {
-            activePlayer.play();
-        }
+        if (!root._connected) return;
+        root._mpdState = (root._mpdState === "play") ? "pause" : "play";
+        _runAction(["toggle"]);
     }
 
     function next(): void {
-        if (activePlayer && activePlayer.canGoNext) {
-            activePlayer.next();
-        }
+        if (!root._connected) return;
+        _runAction(["next"]);
     }
 
     function previous(): void {
-        if (activePlayer && activePlayer.canGoPrevious) {
-            activePlayer.previous();
-        }
+        if (!root._connected) return;
+        _runAction(["prev"]);
     }
 
     function seekTo(seconds: real): void {
-        if (!activePlayer || !activePlayer.canSeek) return;
-        const maxLen = length > 0 ? length : seconds;
-        activePlayer.position = Math.max(0, Math.min(maxLen, seconds));
+        if (!root._connected || root._duration <= 0) return;
+        const target = Math.max(0, Math.min(root._duration, seconds));
+        root._elapsed = target;
+        seekGraceTimer.restart();
+        _runAction(["seek", String(Math.round(target))]);
     }
 
-    function selectNextPlayer(): void {
-        const list = root.players;
-        if (!list || list.length <= 1) return;
-        const currentIdx = list.indexOf(activePlayer);
-        const nextIdx = (currentIdx + 1) % list.length;
-        const nextPlayer = list[nextIdx];
-        if (nextPlayer) {
-            root.preferredPlayerName = nextPlayer.dbusName;
-        }
-    }
+    function selectNextPlayer(): void {}
 }
