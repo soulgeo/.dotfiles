@@ -12,15 +12,20 @@ BaseOverlay {
     required property var mprisService
 
     cardWidth: 620
-    cardHeight: 300
+    cardHeight: 332
     alignment: "top-center"
 
     property real displayPosition: 0
     property bool waveformDragging: false
+    property real mpdVolume: 0.5
+    property bool volumeDragging: false
 
     readonly property real trackLength: (root.mprisService && root.mprisService.length > 0)
         ? root.mprisService.length
         : 1
+
+    readonly property bool hasServiceVolume: root.mprisService !== null
+        && root.mprisService.mpdVolume !== undefined
 
     function formatDuration(sec: real): string {
         if (isNaN(sec) || sec < 0) return "0:00";
@@ -42,6 +47,29 @@ BaseOverlay {
         }
     }
 
+    function syncMpdVolume(): void {
+        if (root.volumeDragging) return;
+        if (root.hasServiceVolume) {
+            root.mpdVolume = Math.max(0, Math.min(1, Number(root.mprisService.mpdVolume)));
+        } else if (!mpcGetVolumeProc.running) {
+            mpcGetVolumeProc.running = true;
+        }
+    }
+
+    function applyMpdVolume(vol: real): void {
+        const clamped = Math.max(0, Math.min(1, vol));
+        const pct = Math.round(clamped * 100);
+        root.mpdVolume = clamped;
+
+        if (root.mprisService && typeof root.mprisService.setMpdVolume === "function") {
+            root.mprisService.setMpdVolume(clamped);
+        } else {
+            mpcSetVolumeProc.command = ["mpc", "volume", String(pct)];
+            mpcSetVolumeProc.running = false;
+            mpcSetVolumeProc.running = true;
+        }
+    }
+
     function openMusicPlayer(): void {
         musicPlayerProc.running = false;
         musicPlayerProc.running = true;
@@ -51,6 +79,26 @@ BaseOverlay {
     Process {
         id: musicPlayerProc
         command: ["sh", "-c", "$HOME/dots/config/hypr/scripts/music-player.sh"]
+    }
+
+    Process {
+        id: mpcSetVolumeProc
+        stderr: SplitParser {
+            onRead: (line) => console.warn("mpc volume error:", line)
+        }
+    }
+
+    Process {
+        id: mpcGetVolumeProc
+        command: ["sh", "-c", "mpc volume | awk -F'[:%]' '/volume:/ {gsub(/ /, \"\", $2); print $2}'"]
+        stdout: SplitParser {
+            onRead: (line) => {
+                const parsed = parseFloat(line.trim());
+                if (!isNaN(parsed) && !root.volumeDragging) {
+                    root.mpdVolume = Math.max(0, Math.min(1, parsed / 100));
+                }
+            }
+        }
     }
 
     WeatherService {
@@ -66,6 +114,7 @@ BaseOverlay {
         target: root.mprisService
         function onActivePlayerChanged(): void {
             root.syncPosition();
+            root.syncMpdVolume();
         }
         function onPositionChanged(): void {
             root.syncPosition();
@@ -87,6 +136,7 @@ BaseOverlay {
         if (isOpen) {
             weatherService.refreshIfStale();
             syncPosition();
+            syncMpdVolume();
         }
     }
 
@@ -348,7 +398,7 @@ BaseOverlay {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 12
+                spacing: 8
 
                 // Album Art + Track Metadata
                 RowLayout {
@@ -439,12 +489,11 @@ BaseOverlay {
                     }
                 }
 
-                Item { Layout.fillHeight: true }
-
                 // Amberol-Style Tapered Waveform Scrubber + Durations
                 WaveformScrubber {
                     id: timelineWaveform
                     Layout.fillWidth: true
+                    Layout.topMargin: 4
                     value: root.displayPosition
                     maximumValue: root.trackLength
                     interactive: root.mprisService !== null
@@ -465,6 +514,7 @@ BaseOverlay {
                 // Playback Transport Controls
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 2
                     spacing: 20
 
                     TransportButton {
@@ -484,6 +534,78 @@ BaseOverlay {
                         icon: "󰒭"
                         enabled: root.mprisService !== null
                         onClicked: root.mprisService.next()
+                    }
+                }
+
+                Item { Layout.preferredHeight: 12 }
+
+                // MPD Volume Bar
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.bottomMargin: 2
+                    spacing: 8
+
+                    Item {
+                        Layout.preferredWidth: 24
+                        Layout.preferredHeight: 20
+
+                        Text {
+                            anchors.centerIn: parent
+                            readonly property bool isZero: root.mpdVolume <= 0.001
+                            text: isZero ? "󰝟" : "󰕾"
+                            color: isZero ? Theme.grey : Theme.fg
+                            font.family: "JetBrainsMono Nerd Font Propo"
+                            font.pixelSize: 16
+                            font.weight: Font.Medium
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                property real savedVolume: 0.5
+                                onClicked: {
+                                    if (root.mpdVolume > 0.001) {
+                                        savedVolume = root.mpdVolume;
+                                        root.applyMpdVolume(0);
+                                    } else {
+                                        root.applyMpdVolume(savedVolume > 0.05 ? savedVolume : 0.5);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    StyledSlider {
+                        id: mpdVolumeSlider
+                        Layout.preferredWidth: 120
+                        from: 0.0
+                        to: 1.0
+                        stepSize: 0.01
+                        muted: root.mpdVolume <= 0.001
+                        value: root.mpdVolume
+                        trackHeight: 4
+                        handleWidth: 5
+                        handleHeight: 16
+
+                        onPressedChanged: {
+                            root.volumeDragging = pressed;
+                            if (!pressed) {
+                                root.applyMpdVolume(value);
+                            }
+                        }
+
+                        onMoved: {
+                            root.mpdVolume = value;
+                            root.applyMpdVolume(value);
+                        }
+                    }
+
+                    Text {
+                        text: Math.round(root.mpdVolume * 100) + "%"
+                        color: Theme.grey
+                        font.family: "JetBrainsMono Nerd Font Propo"
+                        font.pixelSize: 12
+                        Layout.preferredWidth: 34
+                        horizontalAlignment: Text.AlignRight
                     }
                 }
             }
