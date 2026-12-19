@@ -10,10 +10,19 @@ Item {
     property int port: 6600
     property string preferredPlayerName: "MPD"
     property int waveformBars: 256
+    property bool prefetchNextTrack: true
     property string musicDirectory: {
         const loc = String(StandardPaths.writableLocation(StandardPaths.MusicLocation) || "");
         if (loc.startsWith("file://")) return loc.slice(7);
         return loc !== "" ? loc : "";
+    }
+    property string peakCacheDirectory: {
+        const loc = String(StandardPaths.writableLocation(StandardPaths.CacheLocation) || "");
+        const base = loc.startsWith("file://") ? loc.slice(7) : loc;
+        if (base !== "") return `${base.replace(/\/+$/, "")}/mpd-peaks`;
+        const home = String(StandardPaths.writableLocation(StandardPaths.HomeLocation) || "");
+        const h = home.startsWith("file://") ? home.slice(7) : home;
+        return h !== "" ? `${h.replace(/\/+$/, "")}/.cache/quickshell/mpd-peaks` : "/tmp/quickshell_mpd_peaks";
     }
 
     property string _mpdState: "stop"
@@ -24,6 +33,7 @@ Item {
     property string _artist: ""
     property string _album: ""
     property string _file: ""
+    property string _prefetchFile: ""
     property string _artUrl: ""
     property var _peaks: []
     property bool _connected: false
@@ -81,14 +91,79 @@ Item {
         return (_slug(dirPart) || "track").slice(0, 80);
     }
 
+    function _resolveTrackPath(relFile: string): string {
+        const cleanFile = (relFile || "").replace(/^\/+/, "");
+        const baseDir = root.musicDirectory.replace(/\/+$/, "");
+        if (!cleanFile || !baseDir) return "";
+        return `${baseDir}/${cleanFile}`;
+    }
+
+    function _peakExtractorScript(): string {
+        return (
+            'cache_dir="$1"; track="$2"; bars="$3"; ' +
+            'mkdir -p "$cache_dir" 2>/dev/null || exit 0; ' +
+            'sig=$(stat -c "%s:%Y" "$track" 2>/dev/null || echo "0"); ' +
+            'key=$(printf "%s:%s:%s" "$track" "$sig" "$bars" | sha1sum | cut -c1-16); ' +
+            'cache="${cache_dir}/peaks_${key}.txt"; ' +
+            'if [ -s "$cache" ]; then cat "$cache"; exit 0; fi; ' +
+            'exec python3 - "$track" "$bars" "$cache" <<\'PY\'\n' +
+            'import array, math, os, subprocess, sys\n' +
+            'track, bars, cache = sys.argv[1], int(sys.argv[2]), sys.argv[3]\n' +
+            'try:\n' +
+            '    p = subprocess.run([\n' +
+            '        "ffmpeg", "-v", "error", "-nostdin", "-vn", "-sn", "-dn",\n' +
+            '        "-i", track, "-map", "0:a:0", "-ac", "1", "-ar", "1000", "-f", "s16le", "-"\n' +
+            '    ], capture_output=True, check=True)\n' +
+            'except Exception:\n' +
+            '    sys.exit(0)\n' +
+            'buf = p.stdout\n' +
+            'n = len(buf) // 2\n' +
+            'if n <= 0:\n' +
+            '    sys.exit(0)\n' +
+            'samples = array.array("h")\n' +
+            'samples.frombytes(buf[:n * 2])\n' +
+            'if sys.byteorder != "little":\n' +
+            '    samples.byteswap()\n' +
+            'scale = 1.0 / 32768.0\n' +
+            'raw = []\n' +
+            'for b in range(bars):\n' +
+            '    s = (b * n) // bars\n' +
+            '    e = ((b + 1) * n) // bars\n' +
+            '    if e <= s: e = min(n, s + 1)\n' +
+            '    peak = 0\n' +
+            '    sq_sum = 0.0\n' +
+            '    for i in range(s, e):\n' +
+            '        v = samples[i]\n' +
+            '        av = -v if v < 0 else v\n' +
+            '        if av > peak: peak = av\n' +
+            '        sq_sum += v * v\n' +
+            '    p_norm = peak * scale\n' +
+            '    rms_norm = math.sqrt(sq_sum / (e - s)) * scale\n' +
+            '    raw.append(0.65 * rms_norm + 0.35 * p_norm)\n' +
+            'hi = max(raw) if raw else 0.0\n' +
+            'if hi <= 0.0:\n' +
+            '    sys.exit(0)\n' +
+            'inv = 1.0 / hi\n' +
+            'out = ",".join(f"{((x * inv) ** 0.82):.4f}" for x in raw)\n' +
+            'tmp = f"{cache}.part.{os.getpid()}"\n' +
+            'try:\n' +
+            '    with open(tmp, "w", encoding="utf-8") as f:\n' +
+            '        f.write(out)\n' +
+            '    os.replace(tmp, cache)\n' +
+            'except OSError:\n' +
+            '    pass\n' +
+            'print(out)\n' +
+            'PY\n'
+        );
+    }
+
     function _extractCoverArt(relFile: string, artist: string, album: string): void {
         const cleanFile = (relFile || "").replace(/^\/+/, "");
         if (!cleanFile) return;
 
         const key = _cacheKeyForTrack(artist, album, cleanFile);
         const outPath = `/tmp/quickshell_mpd_art_${key}.jpg`;
-        const baseDir = root.musicDirectory.replace(/\/+$/, "");
-        const fullTrackPath = baseDir ? `${baseDir}/${cleanFile}` : "";
+        const fullTrackPath = _resolveTrackPath(cleanFile);
 
         if (artProc.running) {
             artProc.running = false;
@@ -101,12 +176,12 @@ Item {
             'tmp="${out}.part.$$"; rm -f "$tmp"; ' +
             'if [ -n "$track" ] && [ -f "$track" ] && command -v ffmpeg >/dev/null 2>&1; then ' +
             '  if ffmpeg -loglevel error -y -i "$track" -an -vcodec copy "$tmp" 2>/dev/null && [ -s "$tmp" ]; then ' +
-            '    mv -f "$tmp" "$out"; printf "file://\%s\\n" "$out"; exit 0; ' +
+            '    mv -f "$tmp" "$out"; printf "file://%s\\n" "$out"; exit 0; ' +
             '  fi; ' +
             'fi; ' +
             'if command -v mpc >/dev/null 2>&1; then ' +
             '  if mpc readpicture "$rel" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then ' +
-            '    mv -f "$tmp" "$out"; printf "file://\%s\\n" "$out"; exit 0; ' +
+            '    mv -f "$tmp" "$out"; printf "file://%s\\n" "$out"; exit 0; ' +
             '  fi; ' +
             'fi; ' +
             'rm -f "$tmp"',
@@ -131,63 +206,19 @@ Item {
 
     function _extractWaveformPeaks(relFile: string, bars: int): void {
         const barCount = (bars && bars > 0) ? bars : 256;
-        const cleanFile = (relFile || "").replace(/^\/+/, "");
-        const baseDir = root.musicDirectory.replace(/\/+$/, "");
-        const fullTrackPath = baseDir ? `${baseDir}/${cleanFile}` : "";
+        const fullTrackPath = _resolveTrackPath(relFile);
 
         root._peaks = [];
         peakProc.running = false;
 
-        if (!cleanFile || !fullTrackPath) {
+        if (!fullTrackPath) {
             return;
         }
 
         peakProc.command = [
-            "python3", "-c",
-            "import hashlib, math, os, struct, subprocess, sys\n" +
-            "track, bars = sys.argv[1], int(sys.argv[2])\n" +
-            "try:\n" +
-            "    st = os.stat(track)\n" +
-            "    sig = f'{track}:{st.st_size}:{st.st_mtime_ns}:{bars}'.encode()\n" +
-            "except OSError:\n" +
-            "    sig = f'{track}:{bars}'.encode()\n" +
-            "cache = f'/tmp/quickshell_mpd_peaks_{hashlib.sha1(sig).hexdigest()[:16]}.txt'\n" +
-            "if os.path.isfile(cache) and os.path.getsize(cache) > 0:\n" +
-            "    with open(cache, 'r', encoding='utf-8') as f:\n" +
-            "        print(f.read().strip())\n" +
-            "    sys.exit(0)\n" +
-            "try:\n" +
-            "    p = subprocess.run(['ffmpeg', '-v', 'error', '-i', track, '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True, check=True)\n" +
-            "except Exception:\n" +
-            "    sys.exit(0)\n" +
-            "data = p.stdout\n" +
-            "n = len(data) // 2\n" +
-            "if n <= 0:\n" +
-            "    sys.exit(0)\n" +
-            "vals = [v[0] / 32768.0 for v in struct.iter_unpack('<h', data[:n*2])]\n" +
-            "raw = []\n" +
-            "for b in range(bars):\n" +
-            "    s = (b * n) // bars\n" +
-            "    e = ((b + 1) * n) // bars\n" +
-            "    if e <= s: e = min(n, s + 1)\n" +
-            "    chunk = vals[s:e]\n" +
-            "    peak = max((abs(x) for x in chunk), default=0.0)\n" +
-            "    rms = math.sqrt(sum(x * x for x in chunk) / len(chunk)) if chunk else 0.0\n" +
-            "    raw.append(0.65 * rms + 0.35 * peak)\n" +
-            "hi = max(raw) if raw else 0.0\n" +
-            "if hi <= 0.0:\n" +
-            "    sys.exit(0)\n" +
-            "norm = [((x / hi) ** 0.82) for x in raw]\n" +
-            "out = ','.join(f'{x:.4f}' for x in norm)\n" +
-            "tmp = cache + f'.part.{os.getpid()}'\n" +
-            "try:\n" +
-            "    with open(tmp, 'w', encoding='utf-8') as f:\n" +
-            "        f.write(out)\n" +
-            "    os.replace(tmp, cache)\n" +
-            "except OSError:\n" +
-            "    pass\n" +
-            "print(out)\n",
-            fullTrackPath, String(barCount)
+            "sh", "-c",
+            _peakExtractorScript(),
+            "sh", root.peakCacheDirectory, fullTrackPath, String(barCount)
         ];
         peakProc.running = true;
     }
@@ -211,6 +242,62 @@ Item {
                 }
                 root._peaks = arr;
             }
+        }
+    }
+
+    function _scheduleNextTrackPrefetch(currentFile: string): void {
+        if (!root.prefetchNextTrack || !root._connected || !currentFile) return;
+        if (prefetchQueueProc.running) return;
+        prefetchQueueProc.running = true;
+    }
+
+    Process {
+        id: prefetchQueueProc
+        environment: root._mpcEnv
+        command: [
+            "sh", "-c",
+            'cur=$(mpc -f "%file%" current 2>/dev/null); ' +
+            '[ -n "$cur" ] || exit 0; ' +
+            'pos=$(mpc -f "%position%\t%file%" playlist 2>/dev/null | awk -F"\\t" -v c="$cur" \'$2 == c {print $1; exit}\'); ' +
+            '[ -n "$pos" ] || exit 0; ' +
+            'next_file=$(mpc -f "%position%\t%file%" playlist 2>/dev/null | awk -F"\\t" -v p="$((pos + 1))" \'$1 == p {print $2; exit}\'); ' +
+            '[ -n "$next_file" ] && printf "%s\\n" "$next_file"'
+        ]
+        stdout: StdioCollector {
+            id: prefetchQueueCollector
+            onStreamFinished: {
+                const nextRel = (prefetchQueueCollector.text || "").trim();
+                if (!nextRel || nextRel === root._file) return;
+
+                const nextPath = root._resolveTrackPath(nextRel);
+                if (!nextPath) return;
+                if (prefetchProc.running && root._prefetchFile === nextRel) return;
+
+                root._prefetchFile = nextRel;
+                prefetchProc.running = false;
+                prefetchProc.command = [
+                    "sh", "-c",
+                    'if command -v ionice >/dev/null 2>&1; then ' +
+                    '  exec ionice -c 3 nice -n 19 sh -c "$1" _ "$2" "$3" "$4"; ' +
+                    'else ' +
+                    '  exec nice -n 19 sh -c "$1" _ "$2" "$3" "$4"; ' +
+                    'fi',
+                    "sh",
+                    root._peakExtractorScript(),
+                    root.peakCacheDirectory,
+                    nextPath,
+                    String(root.waveformBars)
+                ];
+                prefetchProc.running = true;
+            }
+        }
+    }
+
+    Process {
+        id: prefetchProc
+        environment: root._mpcEnv
+        onExited: _ => {
+            root._prefetchFile = "";
         }
     }
 
@@ -309,6 +396,9 @@ Item {
                 if (fileChanged || (nextFile !== "" && root._peaks.length === 0)) {
                     root._extractWaveformPeaks(nextFile, root.waveformBars);
                 }
+                if (fileChanged && nextFile !== "") {
+                    root._scheduleNextTrackPrefetch(nextFile);
+                }
             }
         }
 
@@ -318,6 +408,7 @@ Item {
                 root._mpdState = "stop";
                 root._hasSong = false;
                 root._file = "";
+                root._prefetchFile = "";
                 root._artUrl = "";
                 root._peaks = [];
             }
