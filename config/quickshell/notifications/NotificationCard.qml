@@ -97,6 +97,7 @@ Rectangle {
     property real timerStartedAt: 0
     property real progressFraction: 1.0
 
+    
     function resetTimer(): void {
         expireTimer.stop();
         progressAnim.stop();
@@ -125,6 +126,7 @@ Rectangle {
         progressAnim.start();
     }
 
+
     function pauseCountdown(): void {
         if (expireTimer.running) {
             const elapsed = Date.now() - card.timerStartedAt;
@@ -151,6 +153,7 @@ Rectangle {
             startCountdown();
         }
     }
+
 
     Component.onCompleted: resetTimer()
 

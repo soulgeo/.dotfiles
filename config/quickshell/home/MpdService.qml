@@ -9,6 +9,7 @@ Item {
     property string host: "127.0.0.1"
     property int port: 6600
     property string preferredPlayerName: "MPD"
+    property int waveformBars: 256
     property string musicDirectory: {
         const loc = String(StandardPaths.writableLocation(StandardPaths.MusicLocation) || "");
         if (loc.startsWith("file://")) return loc.slice(7);
@@ -128,41 +129,64 @@ Item {
         }
     }
 
-    function _extractWaveformPeaks(relFile: string): void {
+    function _extractWaveformPeaks(relFile: string, bars: int): void {
+        const barCount = (bars && bars > 0) ? bars : 256;
         const cleanFile = (relFile || "").replace(/^\/+/, "");
         const baseDir = root.musicDirectory.replace(/\/+$/, "");
         const fullTrackPath = baseDir ? `${baseDir}/${cleanFile}` : "";
+
+        root._peaks = [];
+        peakProc.running = false;
+
         if (!cleanFile || !fullTrackPath) {
-            root._peaks = [];
             return;
         }
 
-        const barCount = 58;
-        peakProc.running = false;
         peakProc.command = [
             "python3", "-c",
-            "import subprocess, sys, struct\n" +
+            "import hashlib, math, os, struct, subprocess, sys\n" +
             "track, bars = sys.argv[1], int(sys.argv[2])\n" +
             "try:\n" +
-            "    p = subprocess.run(['ffmpeg', '-v', 'error', '-i', track, '-ac', '1', '-ar', '2000', '-f', 's16le', '-'], capture_output=True, check=True)\n" +
+            "    st = os.stat(track)\n" +
+            "    sig = f'{track}:{st.st_size}:{st.st_mtime_ns}:{bars}'.encode()\n" +
+            "except OSError:\n" +
+            "    sig = f'{track}:{bars}'.encode()\n" +
+            "cache = f'/tmp/quickshell_mpd_peaks_{hashlib.sha1(sig).hexdigest()[:16]}.txt'\n" +
+            "if os.path.isfile(cache) and os.path.getsize(cache) > 0:\n" +
+            "    with open(cache, 'r', encoding='utf-8') as f:\n" +
+            "        print(f.read().strip())\n" +
+            "    sys.exit(0)\n" +
+            "try:\n" +
+            "    p = subprocess.run(['ffmpeg', '-v', 'error', '-i', track, '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True, check=True)\n" +
             "except Exception:\n" +
             "    sys.exit(0)\n" +
             "data = p.stdout\n" +
             "n = len(data) // 2\n" +
             "if n <= 0:\n" +
             "    sys.exit(0)\n" +
-            "samples = [abs(v[0]) / 32768.0 for v in struct.iter_unpack('<h', data[:n*2])]\n" +
-            "out = []\n" +
+            "vals = [v[0] / 32768.0 for v in struct.iter_unpack('<h', data[:n*2])]\n" +
+            "raw = []\n" +
             "for b in range(bars):\n" +
             "    s = (b * n) // bars\n" +
             "    e = ((b + 1) * n) // bars\n" +
             "    if e <= s: e = min(n, s + 1)\n" +
-            "    chunk = samples[s:e]\n" +
-            "    out.append(max(chunk) if chunk else 0.0)\n" +
-            "m = max(out) if out else 0.0\n" +
-            "if m <= 0.0:\n" +
+            "    chunk = vals[s:e]\n" +
+            "    peak = max((abs(x) for x in chunk), default=0.0)\n" +
+            "    rms = math.sqrt(sum(x * x for x in chunk) / len(chunk)) if chunk else 0.0\n" +
+            "    raw.append(0.65 * rms + 0.35 * peak)\n" +
+            "hi = max(raw) if raw else 0.0\n" +
+            "if hi <= 0.0:\n" +
             "    sys.exit(0)\n" +
-            "print(','.join(f'{x/m:.4f}' for x in out))\n",
+            "norm = [((x / hi) ** 0.82) for x in raw]\n" +
+            "out = ','.join(f'{x:.4f}' for x in norm)\n" +
+            "tmp = cache + f'.part.{os.getpid()}'\n" +
+            "try:\n" +
+            "    with open(tmp, 'w', encoding='utf-8') as f:\n" +
+            "        f.write(out)\n" +
+            "    os.replace(tmp, cache)\n" +
+            "except OSError:\n" +
+            "    pass\n" +
+            "print(out)\n",
             fullTrackPath, String(barCount)
         ];
         peakProc.running = true;
@@ -276,11 +300,14 @@ Item {
                 root._mpdState = nextState;
                 root._hasSong = nextHasSong;
 
+                if (fileChanged) {
+                    root._artUrl = "";
+                }
                 if (fileChanged || (nextFile !== "" && root._artUrl === "")) {
                     root._extractCoverArt(nextFile, nextArtist, nextAlbum);
                 }
                 if (fileChanged || (nextFile !== "" && root._peaks.length === 0)) {
-                    root._extractWaveformPeaks(nextFile);
+                    root._extractWaveformPeaks(nextFile, root.waveformBars);
                 }
             }
         }

@@ -9,7 +9,7 @@ ColumnLayout {
     property real maximumValue: 1
     property bool interactive: true
     property bool active: true
-    property int barCount: 58
+    property int barCount: 64
     property string seedText: ""
     property var peaks: []
 
@@ -40,47 +40,30 @@ ColumnLayout {
         return mins + ":" + padSecs;
     }
 
-    function seedBase(seed) {
-        var h = 2166136261;
-        var s = seed || "default";
-        for (var i = 0; i < s.length; i++) {
-            h ^= s.charCodeAt(i);
-            h = (h * 16777619) >>> 0;
-        }
-        return h >>> 0;
-    }
-
-    function barNoise(idx, baseSeed) {
-        var x = (baseSeed ^ Math.imul(idx + 1, 0x9e3779b1)) >>> 0;
-        x ^= x >>> 16;
-        x = Math.imul(x, 0x85ebca6b) >>> 0;
-        x ^= x >>> 13;
-        x = Math.imul(x, 0xc2b2ae35) >>> 0;
-        x ^= x >>> 16;
-        return (x >>> 0) / 4294967295;
-    }
-
     function peakAt(idx) {
         if (!peaks || peaks.length === 0) return -1;
-        var mapped = Math.min(peaks.length - 1, Math.floor((idx / Math.max(1, barCount)) * peaks.length));
-        return peaks[mapped] || 0;
+        if (barCount <= 1) {
+            var v = Number(peaks[0]);
+            return isNaN(v) ? 0 : Math.max(0, Math.min(1, v));
+        }
+
+        var pos = (idx / (barCount - 1)) * (peaks.length - 1);
+        var i0 = Math.floor(pos);
+        var i1 = Math.min(peaks.length - 1, i0 + 1);
+        var frac = pos - i0;
+
+        var v0 = Number(peaks[i0]);
+        var v1 = Number(peaks[i1]);
+        if (isNaN(v0)) v0 = 0;
+        if (isNaN(v1)) v1 = v0;
+
+        return Math.max(0, Math.min(1, v0 + (v1 - v0) * frac));
     }
 
     function barRatio(idx) {
         var realPeak = peakAt(idx);
-        if (realPeak >= 0) {
-            return Math.max(0.10, Math.min(1.0, 0.08 + 0.92 * realPeak));
-        }
-
-        var norm = barCount > 1 ? idx / (barCount - 1) : 0.5;
-        var envelope = Math.pow(Math.sin(norm * Math.PI), 0.65);
-        var baseSeed = seedBase(seedText);
-        var n0 = barNoise(idx, baseSeed);
-        var nPrev = barNoise(Math.max(0, idx - 1), baseSeed);
-        var nNext = barNoise(Math.min(barCount - 1, idx + 1), baseSeed);
-        var localEnergy = 0.65 * n0 + 0.175 * nPrev + 0.175 * nNext;
-        var shaped = 0.22 + 0.78 * Math.pow(localEnergy, 0.85);
-        return Math.max(0.12, Math.min(1.0, envelope * shaped));
+        if (realPeak < 0) return 0;
+        return Math.max(0, Math.min(1, realPeak));
     }
 
     function xToSeconds(xPos) {
@@ -104,9 +87,13 @@ ColumnLayout {
 
                 Item {
                     required property int index
+                    readonly property int peaksRevision: waveRoot.peaks ? waveRoot.peaks.length : 0
                     readonly property real slotWidth: barsRow.width > 0 ? (barsRow.width / waveRoot.barCount) : 0
-                    readonly property real barW: Math.max(2, Math.min(3, slotWidth * 0.48))
-                    readonly property real ratio: waveRoot.barRatio(index)
+                    readonly property real barW: Math.max(1.5, Math.min(2.5, slotWidth * 0.72))
+                    readonly property real ratio: {
+                        void(peaksRevision);
+                        return waveRoot.barRatio(index);
+                    }
                     readonly property real barFrac: (index + 0.5) / waveRoot.barCount
                     readonly property bool isPlayed: barFrac <= waveRoot.progress
 
@@ -116,21 +103,33 @@ ColumnLayout {
                     Rectangle {
                         anchors.centerIn: parent
                         width: barW
-                        height: Math.max(4, Math.round(barsRow.height * ratio))
+                        height: ratio > 0 ? Math.max(1, Math.round(barsRow.height * ratio)) : 0
+                        visible: height > 0
                         radius: width / 2
                         color: {
                             if (isPlayed) {
                                 return waveRoot.active ? Theme.accent : Qt.darker(Theme.accent, 1.25);
                             }
-                            return Qt.rgba(Theme.fg.r, Theme.fg.g, Theme.fg.b, 0.24);
+                            return Qt.rgba(Theme.fg.r, Theme.fg.g, Theme.fg.b, 0.18);
                         }
 
                         Behavior on color {
-                            ColorAnimation { duration: 80 }
+                            ColorAnimation { duration: 60 }
                         }
                     }
                 }
             }
+        }
+
+        Rectangle {
+            visible: waveRoot.maximumValue > 0
+            x: Math.max(0, Math.min(waveArea.width - width, waveArea.width * waveRoot.progress - width / 2))
+            y: 2
+            width: 2
+            height: waveArea.height - 4
+            radius: 1
+            color: Theme.fg
+            opacity: waveRoot.dragging ? 0.95 : 0.7
         }
 
         MouseArea {

@@ -9,7 +9,7 @@ import "../themes"
 BaseOverlay {
     id: root
 
-    required property var mprisService
+    required property var mpdService
 
     cardWidth: 620
     cardHeight: 332
@@ -20,12 +20,12 @@ BaseOverlay {
     property real mpdVolume: 0.5
     property bool volumeDragging: false
 
-    readonly property real trackLength: (root.mprisService && root.mprisService.length > 0)
-        ? root.mprisService.length
+    readonly property real trackLength: (root.mpdService && root.mpdService.length > 0)
+        ? root.mpdService.length
         : 1
 
-    readonly property bool hasServiceVolume: root.mprisService !== null
-        && root.mprisService.mpdVolume !== undefined
+    readonly property bool hasServiceVolume: root.mpdService !== null
+        && root.mpdService.mpdVolume !== undefined
 
     function formatDuration(sec: real): string {
         if (isNaN(sec) || sec < 0) return "0:00";
@@ -42,15 +42,15 @@ BaseOverlay {
     }
 
     function syncPosition(): void {
-        if (mprisService && !root.waveformDragging) {
-            root.displayPosition = mprisService.position;
+        if (mpdService && !root.waveformDragging) {
+            root.displayPosition = mpdService.position;
         }
     }
 
     function syncMpdVolume(): void {
         if (root.volumeDragging) return;
         if (root.hasServiceVolume) {
-            root.mpdVolume = Math.max(0, Math.min(1, Number(root.mprisService.mpdVolume)));
+            root.mpdVolume = Math.max(0, Math.min(1, Number(root.mpdService.mpdVolume)));
         } else if (!mpcGetVolumeProc.running) {
             mpcGetVolumeProc.running = true;
         }
@@ -61,8 +61,8 @@ BaseOverlay {
         const pct = Math.round(clamped * 100);
         root.mpdVolume = clamped;
 
-        if (root.mprisService && typeof root.mprisService.setMpdVolume === "function") {
-            root.mprisService.setMpdVolume(clamped);
+        if (root.mpdService && typeof root.mpdService.setMpdVolume === "function") {
+            root.mpdService.setMpdVolume(clamped);
         } else {
             mpcSetVolumeProc.command = ["mpc", "volume", String(pct)];
             mpcSetVolumeProc.running = false;
@@ -111,7 +111,7 @@ BaseOverlay {
     }
 
     Connections {
-        target: root.mprisService
+        target: root.mpdService
         function onActivePlayerChanged(): void {
             root.syncPosition();
             root.syncMpdVolume();
@@ -127,7 +127,7 @@ BaseOverlay {
     Timer {
         id: positionTimer
         interval: 500
-        running: root.isOpen && root.mprisService && root.mprisService.isPlaying && !root.waveformDragging
+        running: root.isOpen && root.mpdService && root.mpdService.isPlaying && !root.waveformDragging
         repeat: true
         onTriggered: root.syncPosition()
     }
@@ -144,14 +144,14 @@ BaseOverlay {
         if (event.key === Qt.Key_Q) {
             root.closeRequested();
             event.accepted = true;
-        } else if (event.key === Qt.Key_Space && mprisService) {
-            mprisService.togglePlaying();
+        } else if (event.key === Qt.Key_Space && mpdService) {
+            mpdService.togglePlaying();
             event.accepted = true;
-        } else if (event.key === Qt.Key_N && mprisService) {
-            mprisService.next();
+        } else if (event.key === Qt.Key_N && mpdService) {
+            mpdService.next();
             event.accepted = true;
-        } else if (event.key === Qt.Key_P && mprisService) {
-            mprisService.previous();
+        } else if (event.key === Qt.Key_P && mpdService) {
+            mpdService.previous();
             event.accepted = true;
         }
     }
@@ -418,7 +418,7 @@ BaseOverlay {
                             id: albumArt
                             anchors.fill: parent
                             anchors.margins: 1
-                            source: root.mprisService ? root.mprisService.trackArtUrl : ""
+                            source: root.mpdService ? root.mpdService.trackArtUrl : ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             smooth: true
@@ -427,7 +427,7 @@ BaseOverlay {
 
                         Text {
                             anchors.centerIn: parent
-                            visible: albumArt.status !== Image.Ready || !root.mprisService || root.mprisService.trackArtUrl === ""
+                            visible: albumArt.status !== Image.Ready || !root.mpdService || root.mpdService.trackArtUrl === ""
                             text: "󰎈"
                             font.family: "JetBrainsMono Nerd Font Propo"
                             font.pixelSize: 32
@@ -453,8 +453,8 @@ BaseOverlay {
                         }
 
                         Text {
-                            text: (root.mprisService && root.mprisService.trackTitle !== "")
-                                ? root.mprisService.trackTitle
+                            text: (root.mpdService && root.mpdService.trackTitle !== "")
+                                ? root.mpdService.trackTitle
                                 : ""
                             font.family: "JetBrainsMono Nerd Font Propo"
                             font.pixelSize: 17
@@ -467,8 +467,8 @@ BaseOverlay {
                         }
 
                         Text {
-                            text: (root.mprisService && root.mprisService.trackArtist !== "")
-                                ? root.mprisService.trackArtist
+                            text: (root.mpdService && root.mpdService.trackArtist !== "")
+                                ? root.mpdService.trackArtist
                                 : ""
                             font.family: "JetBrainsMono Nerd Font Propo"
                             font.pixelSize: 13
@@ -478,8 +478,8 @@ BaseOverlay {
                         }
 
                         Text {
-                            visible: root.mprisService && root.mprisService.trackAlbum !== ""
-                            text: root.mprisService ? root.mprisService.trackAlbum : ""
+                            visible: root.mpdService && root.mpdService.trackAlbum !== ""
+                            text: root.mpdService ? root.mpdService.trackAlbum : ""
                             font.family: "JetBrainsMono Nerd Font Propo"
                             font.pixelSize: 11
                             color: Qt.darker(Theme.grey, 1.15)
@@ -496,17 +496,18 @@ BaseOverlay {
                     Layout.topMargin: 4
                     value: root.displayPosition
                     maximumValue: root.trackLength
-                    interactive: root.mprisService !== null
-                    active: root.mprisService !== null && root.mprisService.isPlaying
-                    seedText: root.mprisService ? root.mprisService.trackTitle : ""
+                    interactive: root.mpdService !== null
+                    active: root.mpdService !== null && root.mpdService.isPlaying
+                    seedText: root.mpdService ? root.mpdService.trackTitle : ""
+                    peaks: root.mpdService ? root.mpdService.trackPeaks : []
 
                     onDragStateChanged: (dragging) => {
                         root.waveformDragging = dragging;
                     }
 
                     onSeekRequested: (seconds) => {
-                        if (root.mprisService) {
-                            root.mprisService.seekTo(seconds);
+                        if (root.mpdService) {
+                            root.mpdService.seekTo(seconds);
                         }
                     }
                 }
@@ -519,21 +520,21 @@ BaseOverlay {
 
                     TransportButton {
                         icon: "󰒮"
-                        enabled: root.mprisService !== null
-                        onClicked: root.mprisService.previous()
+                        enabled: root.mpdService !== null
+                        onClicked: root.mpdService.previous()
                     }
 
                     TransportButton {
-                        icon: (root.mprisService && root.mprisService.isPlaying) ? "󰏤" : "󰐊"
+                        icon: (root.mpdService && root.mpdService.isPlaying) ? "󰏤" : "󰐊"
                         primary: true
-                        enabled: root.mprisService !== null
-                        onClicked: root.mprisService.togglePlaying()
+                        enabled: root.mpdService !== null
+                        onClicked: root.mpdService.togglePlaying()
                     }
 
                     TransportButton {
                         icon: "󰒭"
-                        enabled: root.mprisService !== null
-                        onClicked: root.mprisService.next()
+                        enabled: root.mpdService !== null
+                        onClicked: root.mpdService.next()
                     }
                 }
 

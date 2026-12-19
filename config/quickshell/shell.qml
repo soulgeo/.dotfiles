@@ -158,8 +158,8 @@ Scope {
         active: root.activeOverlay === "settings"
     }
 
-    MprisService {
-        id: mprisService
+    MpdService {
+        id: mpdService
     }
 
     Bar {
@@ -180,7 +180,7 @@ Scope {
 
     HomeOverlay {
         isOpen: root.activeOverlay === "home"
-        mprisService: mprisService
+        mpdService: mpdService
         onCloseRequested: root.closeOverlays()
     }
 

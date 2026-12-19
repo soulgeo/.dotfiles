@@ -34,11 +34,13 @@ Scope {
     function resolveTimeoutMs(n): int {
         if (!n) return 5000;
         if (n.expireTimeout === 0) return 0;
-        if (n.expireTimeout > 0) return Math.round(n.expireTimeout * 1000);
+        if (n.expireTimeout > 0) return Math.round(n.expireTimeout);
         if (n.urgency === NotificationUrgency.Low) return 3000;
         if (n.urgency === NotificationUrgency.Critical) return 7000;
         return 5000;
     }
+
+
 
     function findIndexByNotifId(model, notifId: int): int {
         for (let i = 0; i < model.count; i++) {
