@@ -171,10 +171,10 @@ hl.config({
             -- }
         },
         wobble = {
-            enabled = true,
-            stiffness = 700,
-            damping = 30,
-            mass = 0.2,
+            enabled = false,
+            -- stiffness = 700,
+            -- damping = 30,
+            -- mass = 0.2,
         }
     },
     -- https://wiki.hypr.land/Configuring/Variables/#animations
