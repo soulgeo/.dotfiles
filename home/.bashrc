@@ -27,6 +27,7 @@ alias dj='python manage.py'
 alias dc='docker compose'
 
 export EDITOR="nvim"
+export SUDO_EDITOR="nvim"
 export ELECTRON_OZONE_PLATFORM_HINT="auto"
 
 if ps -o comm= -p $(ps -o ppid= -p $$) | grep -qi ghostty ; then
