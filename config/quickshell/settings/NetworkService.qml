@@ -7,12 +7,13 @@ Item {
 
     property bool active: false
 
-    // Backend: "unknown" | "nm" | "iwd"
+    // Backend: "unknown" | "nm" | "iwd" | "networkctl"
     property string backend: "unknown"
     property bool refreshing: false
     property bool scanning: false
     property string connectingSsid: ""
     property string actionError: ""
+    property bool _hasIwctl: false
 
     // Overall status
     property bool wifiAvailable: false
@@ -138,46 +139,56 @@ Item {
             runAction(["nmcli", "radio", "wifi", enabled ? "on" : "off"], "Failed to toggle Wi-Fi");
             return;
         }
-        if (wifiDevice !== "") {
+        if (backend === "iwd" && _hasIwctl && wifiDevice !== "") {
             runAction(
                 ["iwctl", "device", wifiDevice, "set-property", "Powered", enabled ? "on" : "off"],
                 "Failed to toggle Wi-Fi"
             );
+        } else {
+            actionError = "Wi-Fi backend (iwd) is not available";
         }
     }
 
     function scanWifi(): void {
         if (!wifiAvailable || !wifiEnabled || scanning) return;
         actionError = "";
-        scanning = true;
         if (backend === "nm") {
+            scanning = true;
             scanProc.command = ["nmcli", "device", "wifi", "rescan"];
-        } else {
+            scanProc.running = true;
+        } else if (backend === "iwd" && _hasIwctl && wifiDevice !== "") {
+            scanning = true;
             scanProc.command = ["iwctl", "station", wifiDevice, "scan"];
+            scanProc.running = true;
+        } else {
+            actionError = "Wi-Fi backend (iwd) is not available";
         }
-        scanProc.running = true;
     }
 
     function connectWifi(ssid: string, passphrase: string, security: string): void {
         if (!ssid || connectingSsid !== "") return;
         actionError = "";
-        connectingSsid = ssid;
 
         if (backend === "nm") {
+            connectingSsid = ssid;
             if (passphrase && passphrase.length > 0) {
                 connectProc.command = ["nmcli", "device", "wifi", "connect", ssid, "password", passphrase];
             } else {
                 connectProc.command = ["nmcli", "device", "wifi", "connect", ssid];
             }
-        } else {
+            connectProc.running = true;
+        } else if (backend === "iwd" && _hasIwctl && wifiDevice !== "") {
+            connectingSsid = ssid;
             const dev = wifiDevice;
             if (passphrase && passphrase.length > 0) {
                 connectProc.command = ["iwctl", "--dont-ask", "--passphrase", passphrase, "station", dev, "connect", ssid];
             } else {
                 connectProc.command = ["iwctl", "--dont-ask", "station", dev, "connect", ssid];
             }
+            connectProc.running = true;
+        } else {
+            actionError = "Wi-Fi backend (iwd) is not available";
         }
-        connectProc.running = true;
     }
 
     function disconnectWifi(): void {
@@ -185,8 +196,10 @@ Item {
         actionError = "";
         if (backend === "nm") {
             runAction(["nmcli", "device", "disconnect", wifiDevice], "Failed to disconnect Wi-Fi");
-        } else {
+        } else if (backend === "iwd" && _hasIwctl) {
             runAction(["iwctl", "station", wifiDevice, "disconnect"], "Failed to disconnect Wi-Fi");
+        } else {
+            actionError = "Wi-Fi backend (iwd) is not available";
         }
     }
 
@@ -195,8 +208,10 @@ Item {
         actionError = "";
         if (backend === "nm") {
             runAction(["nmcli", "connection", "delete", "id", ssid], "Failed to forget network");
-        } else {
+        } else if (backend === "iwd" && _hasIwctl) {
             runAction(["iwctl", "known-networks", ssid, "forget"], "Failed to forget network");
+        } else {
+            actionError = "Wi-Fi backend (iwd) is not available";
         }
     }
 
@@ -233,7 +248,12 @@ Item {
     // --- Process: Detect active backend (NetworkManager vs iwd/systemd-networkd) ---
     Process {
         id: backendDetectProc
-        command: ["sh", "-c", "nmcli -t -f RUNNING general 2>/dev/null || echo none"]
+        command: [
+            "sh", "-c",
+            "nm_state=$(nmcli -t -f RUNNING general 2>/dev/null || echo none); " +
+            "if command -v iwctl >/dev/null 2>&1; then has_iw=1; else has_iw=0; fi; " +
+            "printf '%s|%s\\n' \"$nm_state\" \"$has_iw\""
+        ]
         property string buf: ""
 
         stdout: SplitParser {
@@ -246,8 +266,18 @@ Item {
         }
 
         onExited: {
-            const out = buf.trim().toLowerCase();
-            root.backend = (out === "running") ? "nm" : "iwd";
+            const parts = buf.trim().split("|");
+            const nmState = (parts[0] || "").toLowerCase();
+            const hasIw = parts[1] === "1";
+
+            root._hasIwctl = hasIw;
+            if (nmState === "running") {
+                root.backend = "nm";
+            } else if (hasIw) {
+                root.backend = "iwd";
+            } else {
+                root.backend = "networkctl";
+            }
             sysSpeedProc.running = true;
         }
     }
@@ -305,8 +335,14 @@ Item {
             root._networkctlJson = buf;
             if (root.backend === "nm") {
                 nmQueryProc.running = true;
-            } else {
+            } else if (root.backend === "iwd" && root._hasIwctl) {
                 iwDeviceProc.running = true;
+            } else {
+                root._iwDeviceOutput = "";
+                root._iwKnownOutput = "";
+                root._iwStationOutput = "";
+                root._iwNetworksOutput = "";
+                root.finalizeIwdState({ available: false, device: "", powered: false, mode: "" });
             }
         }
     }
@@ -746,22 +782,35 @@ Item {
             }
         }
 
-        const knownMap = parseIwKnownNetworks(root._iwKnownOutput);
+        const iwdActive = (root.backend === "iwd" && root._hasIwctl);
+        const knownMap = iwdActive ? parseIwKnownNetworks(root._iwKnownOutput) : {};
         root._knownSsids = knownMap;
 
-        const station = parseIwStationShow(root._iwStationOutput);
-        const networks = (iwDev.available && iwDev.powered)
+        const station = iwdActive ? parseIwStationShow(root._iwStationOutput) : {
+            state: "disconnected",
+            ssid: "",
+            ipv4: "",
+            security: "",
+            frequency: "",
+            rssi: 0,
+            txBitrate: ""
+        };
+        const networks = (iwdActive && iwDev.available && iwDev.powered)
             ? parseIwNetworks(root._iwNetworksOutput, knownMap)
             : [];
 
-        root.wifiAvailable = iwDev.available || (wifiNetInfo !== null);
-        root.wifiDevice = iwDev.device || (wifiNetInfo ? wifiNetInfo.name : "");
-        root.wifiEnabled = iwDev.available ? iwDev.powered : false;
+        root.wifiAvailable = iwdActive && (iwDev.available || (wifiNetInfo !== null));
+        root.wifiDevice = iwdActive ? (iwDev.device || (wifiNetInfo ? wifiNetInfo.name : "")) : "";
+        root.wifiEnabled = (iwdActive && iwDev.available) ? iwDev.powered : false;
         root.wifiNetworks = networks;
 
         root.wiredAvailable = wiredInfo !== null;
         root.wiredDevice = wiredInfo ? wiredInfo.name : "";
-        root.wiredConnected = wiredInfo !== null && (wiredInfo.operationalState === "routable" || wiredInfo.onlineState === "online");
+        root.wiredConnected = wiredInfo !== null && (
+            wiredInfo.hasDefaultRoute ||
+            wiredInfo.operationalState === "routable" ||
+            wiredInfo.onlineState === "online"
+        );
 
         const wifiConnected = root.wifiEnabled && station.state === "connected" && station.ssid !== "";
         const preferWifi = wifiConnected && (!root.wiredConnected || (wifiNetInfo && wifiNetInfo.hasDefaultRoute && !(wiredInfo && wiredInfo.hasDefaultRoute)));
