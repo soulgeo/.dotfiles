@@ -12,7 +12,7 @@ PanelWindow {
     property bool powerMenuOpen: false
     required property var networkService
     required property var brightnessService
-    required property var mprisService
+    required property var mpdService
     property bool dndEnabled: false
 
     signal settingsClicked()
@@ -129,7 +129,7 @@ PanelWindow {
         Home {
             anchors.centerIn: parent
             active: root.homeOpen
-            isPlaying: root.mprisService ? root.mprisService.isPlaying : false
+            isPlaying: root.mpdService ? root.mpdService.isPlaying : false
             onClicked: root.homeClicked()
         }
 

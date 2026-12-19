@@ -11,7 +11,7 @@ BaseOverlay {
 
     required property var mpdService
 
-    cardWidth: 620
+    cardWidth: 700
     cardHeight: 332
     alignment: "top-center"
 
@@ -220,10 +220,8 @@ BaseOverlay {
 
         // Left Column: Time, Date, Weather
         ColumnLayout {
-            Layout.preferredWidth: 240
-            Layout.minimumWidth: 240
-            Layout.maximumWidth: 240
-            Layout.fillWidth: false
+            Layout.preferredWidth: 0
+            Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 4
 
@@ -231,7 +229,7 @@ BaseOverlay {
                 id: bigClockText
                 text: Qt.formatDateTime(clock.date, "HH:mm")
                 font.family: "JetBrainsMono Nerd Font Propo"
-                font.pixelSize: 48
+                font.pixelSize: 52
                 font.weight: Font.Bold
                 color: Theme.fg
                 Layout.fillWidth: true
@@ -241,7 +239,7 @@ BaseOverlay {
                 id: dateText
                 text: Qt.formatDateTime(clock.date, "dddd, MMM d")
                 font.family: "JetBrainsMono Nerd Font Propo"
-                font.pixelSize: 13
+                font.pixelSize: 15
                 color: Theme.grey
                 Layout.fillWidth: true
                 Layout.bottomMargin: 10
@@ -293,7 +291,7 @@ BaseOverlay {
                         Text {
                             text: `${weatherService.tempC}°C`
                             font.family: "JetBrainsMono Nerd Font Propo"
-                            font.pixelSize: 24
+                            font.pixelSize: 32
                             font.weight: Font.DemiBold
                             color: Theme.fg
                             Layout.alignment: Qt.AlignVCenter
@@ -306,7 +304,7 @@ BaseOverlay {
                             Layout.alignment: Qt.AlignVCenter
 
                             Text {
-                                text: `H:${weatherService.maxTempC}° L:${weatherService.minTempC}°`
+                                text: `${weatherService.maxTempC}° / ${weatherService.minTempC}°`
                                 font.family: "JetBrainsMono Nerd Font Propo"
                                 font.pixelSize: 11
                                 color: Theme.grey
@@ -314,7 +312,7 @@ BaseOverlay {
                             }
 
                             Text {
-                                text: `Feels ${weatherService.feelsLikeC}°`
+                                text: `Feels ${weatherService.feelsLikeC}°C`
                                 font.family: "JetBrainsMono Nerd Font Propo"
                                 font.pixelSize: 11
                                 color: Theme.grey
@@ -326,7 +324,7 @@ BaseOverlay {
                     Text {
                         text: weatherService.condition
                         font.family: "JetBrainsMono Nerd Font Propo"
-                        font.pixelSize: 12
+                        font.pixelSize: 15
                         color: Theme.fg
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -447,7 +445,7 @@ BaseOverlay {
                         spacing: 4
 
                         MouseArea {
-                            anchors.fill: parent
+                            // anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.openMusicPlayer()
                         }

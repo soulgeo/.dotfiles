@@ -40,6 +40,7 @@ Item {
         }
     }
 
+    /*
     Row {
         id: contentRow
         anchors.verticalCenter: parent.verticalCenter
@@ -59,6 +60,7 @@ Item {
             barColor: hoverHandler.hovered ? Qt.lighter(Theme.accent, 1.2) : Theme.accent
         }
     }
+    */
 
     Rectangle {
         id: activeIndicator
@@ -96,7 +98,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: clockText.left
         anchors.leftMargin: -8
-        anchors.right: contentRow.right
+        anchors.right: clockText.right
         anchors.rightMargin: -8
 
         HoverHandler {

@@ -169,7 +169,7 @@ Scope {
         powerMenuOpen: root.activeOverlay === "power"
         networkService: networkService
         brightnessService: brightnessService
-        mprisService: mprisService
+        mpdService: mpdService
         dndEnabled: notificationManager.dndEnabled
         onLauncherClicked: root.openLauncherTab(0)
         onHomeClicked: root.toggleOverlay("home")
