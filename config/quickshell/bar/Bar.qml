@@ -176,7 +176,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             buttonWidth: 46
             icon: "󰐥"
-            iconColor: Theme.red
+            iconColor: Theme.accent
             indicatorOffsetX: -1
             active: root.powerMenuOpen
             onClicked: root.powerClicked()

@@ -20,11 +20,11 @@ BaseOverlay {
     readonly property int halfDuration: 80
 
     readonly property var actions: [
-        { label: "Shutdown", icon: "󰐥", color: Theme.red, action: () => poweroffProc.running = true },
-        { label: "Reboot", icon: "󰜉", color: Theme.green, action: () => rebootProc.running = true },
-        { label: "Suspend", icon: "󰤄", color: Theme.yellow, action: () => suspendProc.running = true },
-        { label: "Lock", icon: "", color: Theme.blue, action: () => lockProc.running = true },
-        { label: "Logout", icon: "󰗽", color: Theme.orange, action: () => logoutProc.running = true }
+        { label: "Shutdown", icon: "󰐥", color: Theme.accent, action: () => poweroffProc.running = true },
+        { label: "Reboot", icon: "󰜉", color: Theme.accent, action: () => rebootProc.running = true },
+        { label: "Suspend", icon: "󰤄", color: Theme.accent, action: () => suspendProc.running = true },
+        { label: "Lock", icon: "", color: Theme.accent, action: () => lockProc.running = true },
+        { label: "Logout", icon: "󰗽", color: Theme.accent, action: () => logoutProc.running = true }
     ]
 
     function indicatorYForIndex(idx) {
