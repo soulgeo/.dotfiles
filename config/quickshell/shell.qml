@@ -3,12 +3,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import "bar"
-import "home"
-import "settings"
-import "power"
-import "launcher"
-import "notifications"
+import "services"
+import "modules/bar"
+import "modules/home"
+import "modules/settings"
+import "modules/power"
+import "modules/launcher"
+import "modules/notifications"
 
 Scope {
     // qmllint disable uncreatable-type
