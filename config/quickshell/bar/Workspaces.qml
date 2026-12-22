@@ -18,6 +18,9 @@ Item {
     readonly property int stretchedWidth: 26
     readonly property int halfDuration: 80
 
+    // Tracks the open special workspace name (without "special:"), or "" if none
+    property string activeSpecialWorkspace: ""
+
     // Index 0..4 for workspaces 1..5, or -1 if outside 1..5
     readonly property int activeIndex: {
         const id = Hyprland.focusedWorkspace?.id ?? -1;
@@ -27,6 +30,38 @@ Item {
     function dotXForIndex(idx) {
         const center = wsRow.x + idx * (wsWidth + wsSpacing) + wsWidth / 2;
         return center - dotWidth / 2;
+    }
+
+    function escapeLuaString(str) {
+        return String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    }
+
+    function closeSpecialWorkspaceIfOpen() {
+        const name = root.activeSpecialWorkspace;
+        if (!name) return;
+
+        const safeName = escapeLuaString(name);
+        // Matches your Hyprland.dispatch(`hl.dsp.<name>({ ... })`) convention;
+        // adjust the dispatcher name/args here if your Lua bridge differs.
+        Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${safeName}")`);
+    }
+
+    function focusWorkspace(wsId) {
+        closeSpecialWorkspaceIfOpen();
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${wsId} })`);
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            if (event.name !== "activespecial") return;
+
+            // Format is typically "<specialName>,<monitorName>" (empty when closed)
+            const parts = String(event.data ?? "").split(",");
+            const rawName = (parts[0] ?? "").trim();
+            root.activeSpecialWorkspace = rawName.replace(/^special:/, "");
+        }
     }
 
     onActiveIndexChanged: {
@@ -80,9 +115,9 @@ Item {
                     text: wsRepeater.wsIcons[parent.index] ?? (parent.index + 1)
                     font.family: "JetBrainsMono Nerd Font Propo"
                     font.pixelSize: 12
-                    color: parent.ws 
-                        ? (wsMouse.hovered ? Qt.lighter(Theme.fg, 1.3) : Theme.fg) 
-                        : (wsMouse.hovered ? Qt.lighter(Theme.grey, 1.3) : Theme.grey) 
+                    color: parent.ws
+                        ? (wsMouse.hovered ? Qt.lighter(Theme.fg, 1.3) : Theme.fg)
+                        : (wsMouse.hovered ? Qt.lighter(Theme.grey, 1.3) : Theme.grey)
 
                     Behavior on color {
                         ColorAnimation {
@@ -98,9 +133,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${parent.index + 1} })`);
-                    }
+                    onClicked: root.focusWorkspace(parent.index + 1)
                 }
             }
         }
