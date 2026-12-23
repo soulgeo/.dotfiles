@@ -2,7 +2,7 @@
   "name": "Kanagawa Lotus",
   "mode": "light",
   "ghostty_theme": "Kanagawa Lotus",
-  "default_wallpaper": "kanagawa-lotus/great-wave.jpg",
+  "default_wallpaper": "kanagawa-lotus/great_wave.jpg",
   "colors": {
     "bg": "#f2ecbc",
     "bg2": "#e7dba0",

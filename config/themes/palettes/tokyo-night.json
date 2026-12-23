@@ -2,7 +2,7 @@
   "name": "Tokyo Night",
   "mode": "dark",
   "ghostty_theme": "TokyoNight Night",
-  "default_wallpaper": "tokyo-night/anime-water.png",
+  "default_wallpaper": "tokyo-night/anime_water.png",
   "colors": {
     "bg": "#1a1b26",
     "bg2": "#16161e",

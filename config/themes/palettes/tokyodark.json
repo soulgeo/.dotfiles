@@ -1,7 +1,7 @@
 {
   "name": "Tokyodark",
   "mode": "dark",
-  "default_wallpaper": "tokyodark/dark-future.jpg",
+  "default_wallpaper": "tokyodark/dark_future.jpg",
   "colors": {
     "bg": "#11121d",
     "bg2": "#06080a",
