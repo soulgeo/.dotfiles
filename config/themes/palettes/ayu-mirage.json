@@ -1,0 +1,35 @@
+{
+  "name": "Ayu Mirage",
+  "mode": "dark",
+  "default_wallpaper": "ayu-mirage/rain.jpg",
+  "ghostty_theme": "Ayu Mirage",
+  "colors": {
+    "bg": "#1f2430",
+    "bg2": "#242936",
+    "fg": "#cccac2",
+    "accent_dim": "#ffb97e",
+    "accent": "#ffa659",
+    "warning": "#ffcd66",
+    "warning_dim": "#ffe2a9",
+    "warning_alt": "#f28779",
+    "success": "#d5ff80",
+    "info": "#73d0ff",
+
+    "black": "#242936",
+    "grey": "#686868",
+    "white": "#cccac2",
+    "red": "#f28779",
+    "green": "#d5ff80",
+    "yellow": "#ffcd66",
+    "orange": "#ffa659",
+    "blue": "#73d0ff",
+    "purple": "#dfbfff",
+    "cyan": "#95e6cb",
+
+    "cursor": "#ffcc66"
+  },
+  "nvim": {
+    "colorscheme": "ayu",
+    "setup": ""
+  }
+}
