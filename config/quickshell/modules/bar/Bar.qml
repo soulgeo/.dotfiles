@@ -46,7 +46,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             buttonWidth: 46
             icon: ""
-            iconColor: Theme.blue
+            iconColor: Theme.accent
             iconOffsetX: 2
             active: root.launcherOpen
             onClicked: root.launcherClicked()
